@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('organization_settings', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignUlid('organization_id')
+            $table->foreignId('organization_id')
                 ->constrained('organizations')
                 ->restrictOnDelete();
 
