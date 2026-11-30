@@ -13,7 +13,33 @@ return new class extends Migration
     {
         Schema::create('organization_settings', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignUlid('organization_id')
+                ->constrained('organizations')
+                ->restrictOnDelete();
+
+            $table->string('group', 50)
+                ->default('general');
+
+            $table->string('key', 100);
+
+            $table->json('value');
+
+            $table->text('description')
+                ->nullable();
+
+            $table->foreignId('updated_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+
             $table->timestamps();
+
+            $table->unique([
+                'organization_id',
+                'group',
+                'key',
+            ]);
         });
     }
 
