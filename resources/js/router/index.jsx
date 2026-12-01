@@ -3,6 +3,8 @@ import { useLanguage } from "../hooks/useLanguage";
 import { RootLayout } from "../layouts/RootLayout";
 import { SuperAdminLayout } from "../layouts/SuperAdminLayout";
 import { LoginPage } from "../pages/auth/LoginPage";
+import { FormOrganizationsPage, loadOrganizationForm } from "../pages/super_admin/FormOrganizationsPage";
+import { OrganizationsPage } from "../pages/super_admin/OrganizationsPage";
 import { RequireAuth } from "./RequireAuth";
 
 function NotFound() {
@@ -24,7 +26,22 @@ export const router = createBrowserRouter([
             { path: "/login", element: <LoginPage /> },
             {
                 element: <RequireAuth />,
-                children: [{ path: "/super-admin", element: <SuperAdminLayout /> }],
+                children: [
+                    {
+                        path: "/super-admin",
+                        element: <SuperAdminLayout />,
+                        children: [
+                            {
+                                path: "organizations",
+                                children: [
+                                    { index: true, element: <OrganizationsPage /> },
+                                    { path: "create", element: <FormOrganizationsPage />, loader: loadOrganizationForm },
+                                    { path: ":organizationId/edit", element: <FormOrganizationsPage />, loader: loadOrganizationForm },
+                                ],
+                            },
+                        ],
+                    },
+                ],
             },
             { path: "*", element: <NotFound /> },
         ],

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 interface OrganizationInterface
 {
-    public function getAll(string|array|null $keys = null, mixed $values = null, array $fields = ['*'], array $relations = [], ?int $paginate = null, array $orderBy = ['name' => 'asc']): Collection|LengthAwarePaginator;
+    public function getAll(string|array|null $keys = null, mixed $values = null, array $fields = ['*'], array $relations = [], ?int $paginate = null, array $orderBy = ['name' => 'asc'], bool $withTrashed = false): Collection|LengthAwarePaginator;
 
     public function getById(int|string|null $id, array $fields = ['*'], array $relations = []): ?Organization;
 

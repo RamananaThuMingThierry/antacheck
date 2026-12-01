@@ -1,13 +1,14 @@
 <?php
 
-use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Api\AuditLogController;
-use App\Http\Controllers\Web\SuperAdminSettingsController;
-use App\Http\Controllers\Web\PaymentMethodController;
+use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\ModuleController;
-use App\Http\Controllers\Web\ServiceController;
+use App\Http\Controllers\Web\OrganizationController;
+use App\Http\Controllers\Web\PaymentMethodController;
 use App\Http\Controllers\Web\PlanController;
+use App\Http\Controllers\Web\ServiceController;
 use App\Http\Controllers\Web\SubscriptionController;
+use App\Http\Controllers\Web\SuperAdminSettingsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -17,13 +18,31 @@ Route::get('/login', [AuthController::class, 'create'])->name('login');
 Route::post('/login', [AuthController::class, 'store'])->name('login.store');
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth:web')->name('logout');
 
-Route::get('/super-admin', fn (Request $request) => view('app', ['userName' => $request->user()->pseudo]))
+$superAdminPage = fn (Request $request) => view('app', ['userName' => $request->user()->pseudo]);
+
+Route::get('/super-admin', $superAdminPage)
     ->middleware(['auth:web', 'can:access-super-admin'])
     ->name('super-admin');
 
 Route::get('/super-admin/audit-logs/data', [AuditLogController::class, 'index'])
     ->middleware(['auth:web', 'can:access-super-admin'])
     ->name('super-admin.audit-logs.index');
+
+Route::prefix('super-admin/organizations')
+    ->middleware(['auth:web', 'can:access-super-admin'])
+    ->name('super-admin.organizations.')
+    ->controller(OrganizationController::class)
+    ->group(function () use ($superAdminPage): void {
+        Route::get('/', $superAdminPage)->name('page');
+        Route::get('/data', 'index')->name('index');
+        Route::get('/create', 'form')->name('create');
+        Route::get('/{organization}/edit', 'form')->whereNumber('organization')->name('edit');
+        Route::post('/', 'store')->name('store');
+        Route::patch('/{organization}', 'update')->whereNumber('organization')->name('update');
+        Route::delete('/{organization}', 'destroy')->whereNumber('organization')->withTrashed()->name('destroy');
+        Route::patch('/{organization}/restore', 'restore')->whereNumber('organization')->withTrashed()->name('restore');
+        Route::delete('/{organization}/force-delete', 'forceDelete')->whereNumber('organization')->withTrashed()->name('force-delete');
+    });
 
 Route::prefix('super-admin/settings')
     ->middleware(['auth:web', 'can:access-super-admin'])

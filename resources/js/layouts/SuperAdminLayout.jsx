@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate, useOutlet } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../hooks/useLanguage";
 import { AuditLogsPage } from "../pages/super_admin/AuditLogsPage";
@@ -39,7 +40,10 @@ function NavigationIcon({ name }) {
 export function SuperAdminLayout() {
     const user = useAuth();
     const { language, setLanguage, t } = useLanguage();
-    const [activeSection, setActiveSection] = useState("dashboard");
+    const navigate = useNavigate();
+    const organizationPage = useOutlet();
+    const [selectedSection, setSelectedSection] = useState("dashboard");
+    const activeSection = organizationPage ? "company" : selectedSection;
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [logoutModalOpen, setLogoutModalOpen] = useState(false);
     const [logoutSubmitting, setLogoutSubmitting] = useState(false);
@@ -47,6 +51,17 @@ export function SuperAdminLayout() {
     const [now, setNow] = useState(() => new Date());
     const currentItem = navigation.find((item) => item.id === activeSection) ?? navigation[0];
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+    function openSection(section) {
+        setSidebarOpen(false);
+        if (section === "company") {
+            navigate("/super-admin/organizations");
+            return;
+        }
+
+        setSelectedSection(section);
+        if (organizationPage) navigate("/super-admin");
+    }
 
     useEffect(() => {
         const timer = window.setInterval(() => setNow(new Date()), 1_000);
@@ -112,10 +127,7 @@ export function SuperAdminLayout() {
                             key={item.id}
                             type="button"
                             aria-current={activeSection === item.id ? "page" : undefined}
-                            onClick={() => {
-                                setActiveSection(item.id);
-                                setSidebarOpen(false);
-                            }}
+                            onClick={() => openSection(item.id)}
                         >
                             <NavigationIcon name={item.icon} />
                             <span>{t(item.label)}</span>
@@ -150,8 +162,8 @@ export function SuperAdminLayout() {
                     </div>
                 </header>
 
-                <main className={`admin-content${["auditLogs", "settings", "modules", "services", "offers", "subscriptions"].includes(activeSection) ? " admin-content-wide" : ""}`}>
-                    {activeSection === "auditLogs" ? (
+                <main className={`admin-content${["company", "auditLogs", "settings", "modules", "services", "offers", "subscriptions"].includes(activeSection) ? " admin-content-wide" : ""}`}>
+                    {organizationPage ?? (activeSection === "auditLogs" ? (
                         <AuditLogsPage />
                     ) : activeSection === "settings" ? (
                         <SettingsPage />
@@ -190,7 +202,7 @@ export function SuperAdminLayout() {
                                 </div>
                                 <div className="admin-shortcut-grid">
                                     {[navigation[2], navigation[5], navigation[8]].map((item) => (
-                                        <button className="admin-shortcut-card" type="button" key={item.id} onClick={() => setActiveSection(item.id)}>
+                                        <button className="admin-shortcut-card" type="button" key={item.id} onClick={() => openSection(item.id)}>
                                             <span className="admin-shortcut-icon"><NavigationIcon name={item.icon} /></span>
                                             <span><strong>{t(item.label)}</strong><small>{t(`${item.id}Description`)}</small></span>
                                             <span className="admin-shortcut-arrow" aria-hidden="true">→</span>
@@ -206,7 +218,7 @@ export function SuperAdminLayout() {
                             <h1>{t(currentItem.label)}</h1>
                             <p>{t("sectionComingSoon")}</p>
                         </section>
-                    )}
+                    ))}
                 </main>
             </div>
 

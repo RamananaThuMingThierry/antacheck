@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\OrganizationStatus;
+use App\Enums\OrganizationType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -10,5 +12,50 @@ class Organization extends Model
 {
     use SoftDeletes;
 
-    public function subscriptions(): HasMany { return $this->hasMany(Subscription::class); }
+    protected $fillable = [
+        'code',
+        'name',
+        'legal_name',
+        'slug',
+        'logo',
+        'nif',
+        'stat',
+        'rcs',
+        'email',
+        'phone',
+        'secondary_phone',
+        'address',
+        'city',
+        'country',
+        'website',
+        'timezone',
+        'currency',
+        'status',
+        'created_by',
+    ];
+
+    protected $attributes = [
+        'type' => OrganizationType::CUSTOMER->value,
+        'status' => OrganizationStatus::PENDING->value,
+        'country' => 'MG',
+        'timezone' => 'Indian/Antananarivo',
+        'currency' => 'MGA',
+    ];
+
+    protected $appends = ['logo_url'];
+
+    public function isCustomer(): bool
+    {
+        return $this->type === OrganizationType::CUSTOMER->value;
+    }
+
+    public function getLogoUrlAttribute(): ?string
+    {
+        return $this->logo ? '/storage/'.ltrim($this->logo, '/') : null;
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
 }
