@@ -23,15 +23,32 @@ return new class extends Migration
                 ->constrained('users')
                 ->nullOnDelete();
 
-            $table->string('event', 100);
-            $table->nullableMorphs('subject');
-            $table->json('properties')->nullable();
+            $table->string('action', 100)->index();
+
+            $table->string('entity_type', 150)->nullable();
+            $table->uuid('entity_uuid')->nullable();
+
+            $table->json('old_values')->nullable();
+            $table->json('new_values')->nullable();
+            $table->json('metadata')->nullable();
+
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
+
+            $table->dateTime('performed_at');
+
             $table->timestamps();
 
-            $table->index(['organization_id', 'created_at']);
-            $table->index(['user_id', 'created_at']);
+            $table->index([
+                'organization_id',
+                'entity_type',
+                'entity_uuid',
+            ]);
+
+            $table->index([
+                'user_id',
+                'performed_at',
+            ]);
         });
     }
 
