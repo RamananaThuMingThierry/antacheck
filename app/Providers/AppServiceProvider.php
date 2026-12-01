@@ -4,12 +4,16 @@ namespace App\Providers;
 
 use App\Contracts\AuditLogInterface;
 use App\Contracts\PaymentMethodInterface;
+use App\Contracts\ModuleInterface;
+use App\Contracts\ServiceInterface;
 use App\Models\User;
 use App\Models\AuditLog;
 use App\Observers\AuditLogObserver;
 use Illuminate\Database\Eloquent\Model;
 use App\Repositories\AuditLogRepository;
 use App\Repositories\PaymentMethodRepository;
+use App\Repositories\ModuleRepository;
+use App\Repositories\ServiceRepository;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Permission\Models\Permission;
@@ -23,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(AuditLogInterface::class, AuditLogRepository::class);
         $this->app->bind(PaymentMethodInterface::class, PaymentMethodRepository::class);
+        $this->app->bind(ModuleInterface::class, ModuleRepository::class);
+        $this->app->bind(ServiceInterface::class, ServiceRepository::class);
     }
 
     /**
