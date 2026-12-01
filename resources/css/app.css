@@ -257,6 +257,12 @@
 .settings-table tbody tr:last-child td { border-bottom: 0; }
 .settings-table td strong { display: block; color: #334138; font-weight: 650; }
 .settings-table td small { display: block; max-width: 22rem; margin-top: .25rem; overflow: hidden; color: #8b9690; text-overflow: ellipsis; white-space: nowrap; }
+.settings-payment-name { display: flex; align-items: center; gap: .65rem; }
+.settings-payment-name > img, .settings-current-logo img { width: 2.25rem; height: 2.25rem; flex: none; border: 1px solid #e8ede9; border-radius: .55rem; background: #fff; object-fit: contain; }
+.settings-payment-name > span { min-width: 0; }
+.settings-current-logo { display: flex; align-items: center; gap: .7rem; color: #718077; font-size: .75rem; }
+.settings-current-logo img { width: 3rem; height: 3rem; }
+.settings-upload-hint { margin-top: -.65rem; color: #8b9690; font-size: .7rem; }
 .settings-table code { padding: .25rem .4rem; border-radius: .35rem; color: #456052; background: #f2f6f3; font-size: .72rem; }
 .settings-row-actions { display: flex; gap: .4rem; white-space: nowrap; }
 .settings-row-actions button { padding: .35rem .55rem; border: 1px solid #e2e8e4; border-radius: .4rem; color: #176843; background: #fff; cursor: pointer; font-size: .71rem; font-weight: 650; }

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class PaymentMethod extends Model
 {
     protected $fillable = [
+        'logo',
         'code',
         'name',
         'description',
@@ -18,4 +19,11 @@ class PaymentMethod extends Model
         'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];
+
+    protected $appends = ['logo_url'];
+
+    public function getLogoUrlAttribute(): ?string
+    {
+        return $this->logo ? '/storage/'.ltrim($this->logo, '/') : null;
+    }
 }

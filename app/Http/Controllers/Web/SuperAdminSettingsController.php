@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Web;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Organization;
-use App\Models\PaymentMethod;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -135,47 +134,4 @@ class SuperAdminSettingsController extends Controller
         return response()->json(['message' => 'Permission deleted.']);
     }
 
-    public function paymentMethods(): JsonResponse
-    {
-        return response()->json([
-            'data' => PaymentMethod::query()->orderBy('sort_order')->orderBy('name')->get(),
-        ]);
-    }
-
-    public function storePaymentMethod(Request $request): JsonResponse
-    {
-        $data = $request->validate([
-            'code' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:payment_methods,code'],
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'is_active' => ['required', 'boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:10000'],
-        ]);
-
-        return response()->json(['data' => PaymentMethod::query()->create($data)], 201);
-    }
-
-    public function updatePaymentMethod(Request $request, int $paymentMethodId): JsonResponse
-    {
-        $method = PaymentMethod::query()->findOrFail($paymentMethodId);
-        $data = $request->validate([
-            'code' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('payment_methods', 'code')->ignore($method->getKey())],
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'is_active' => ['required', 'boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:10000'],
-        ]);
-
-        $method->update($data);
-
-        return response()->json(['data' => $method->refresh()]);
-    }
-
-    public function destroyPaymentMethod(int $paymentMethodId): JsonResponse
-    {
-        $method = PaymentMethod::query()->findOrFail($paymentMethodId);
-        $method->delete();
-
-        return response()->json(['message' => 'Payment method deleted.']);
-    }
 }

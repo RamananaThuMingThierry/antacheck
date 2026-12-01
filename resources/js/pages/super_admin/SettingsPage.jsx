@@ -70,15 +70,11 @@ export function SettingsPage() {
 
         const form = new FormData(event.currentTarget);
         const isPermission = editor.type === "permission";
-        const payload = isPermission
-            ? { name: form.get("name") }
-            : {
-                code: form.get("code"),
-                name: form.get("name"),
-                description: form.get("description") || null,
-                is_active: form.get("is_active") === "on",
-                sort_order: Number(form.get("sort_order") || 0),
-            };
+        const payload = isPermission ? { name: form.get("name") } : form;
+        if (!isPermission) {
+            payload.set("is_active", form.get("is_active") === "on" ? "1" : "0");
+            if (editor.item) payload.set("_method", "PUT");
+        }
         const endpoint = isPermission ? "permissions" : "payment-methods";
         const url = `/super-admin/settings/${endpoint}${editor.item ? `/${editor.item.id}` : ""}`;
 
@@ -86,14 +82,15 @@ export function SettingsPage() {
         setActionError("");
 
         try {
-            await fetchJson(url, {
-                method: editor.item ? "PUT" : "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content,
-                },
-                body: JSON.stringify(payload),
-            });
+            const headers = { "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content };
+            const options = {
+                method: isPermission && editor.item ? "PUT" : "POST",
+                headers,
+                body: isPermission ? JSON.stringify(payload) : payload,
+            };
+            if (isPermission) headers["Content-Type"] = "application/json";
+
+            await fetchJson(url, options);
             setEditor(null);
             setNotice(t(isPermission ? "permissionSaved" : "paymentMethodSaved"));
             await loadData();
@@ -184,6 +181,9 @@ export function SettingsPage() {
                                 <>
                                     <label>{t("paymentCode")}<input name="code" required maxLength="50" pattern="[A-Za-z0-9_-]+" defaultValue={editor.item?.code ?? ""} autoFocus /></label>
                                     <label>{t("paymentName")}<input name="name" required maxLength="120" defaultValue={editor.item?.name ?? ""} /></label>
+                                    {editor.item?.logo_url && <div className="settings-current-logo"><img src={editor.item.logo_url} alt="" /><span>{t("currentPaymentLogo")}</span></div>}
+                                    <label>{t("paymentLogo")}<input name="logo" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+                                    <small className="settings-upload-hint">{t("paymentLogoHelp")}</small>
                                     <label>{t("description")}<textarea name="description" maxLength="2000" rows="3" defaultValue={editor.item?.description ?? ""} /></label>
                                     <label>{t("sortOrder")}<input name="sort_order" type="number" min="0" max="10000" defaultValue={editor.item?.sort_order ?? 0} /></label>
                                     <label className="settings-checkbox"><input name="is_active" type="checkbox" defaultChecked={editor.item?.is_active ?? true} />{t("active")}</label>
@@ -308,7 +308,7 @@ function PaymentMethodsList({ items, t, onCreate, onEdit, onDelete }) {
             <div className="settings-card-heading"><div><h2>{t("paymentMethodsTitle")}</h2><p>{t("paymentMethodsIntro")}</p></div><button className="settings-primary-button" type="button" onClick={onCreate}>{t("createPaymentMethod")}</button></div>
             {items.length === 0 ? <div className="settings-empty">{t("noPaymentMethods")}</div> : (
                 <div className="settings-table-scroll"><table className="settings-table"><thead><tr><th>{t("paymentCode")}</th><th>{t("paymentName")}</th><th>{t("status")}</th><th>{t("sortOrder")}</th><th>{t("actions")}</th></tr></thead>
-                    <tbody>{items.map((item) => <tr key={item.id}><td><code>{item.code}</code></td><td><strong>{item.name}</strong><small>{item.description}</small></td><td><span className={`settings-status ${item.is_active ? "status-active" : "status-inactive"}`}>{t(item.is_active ? "active" : "inactive")}</span></td><td>{item.sort_order}</td><td><RowActions item={item} t={t} onEdit={onEdit} onDelete={onDelete} /></td></tr>)}</tbody>
+                    <tbody>{items.map((item) => <tr key={item.id}><td><code>{item.code}</code></td><td><div className="settings-payment-name">{item.logo_url && <img src={item.logo_url} alt="" />}<span><strong>{item.name}</strong><small>{item.description}</small></span></div></td><td><span className={`settings-status ${item.is_active ? "status-active" : "status-inactive"}`}>{t(item.is_active ? "active" : "inactive")}</span></td><td>{item.sort_order}</td><td><RowActions item={item} t={t} onEdit={onEdit} onDelete={onDelete} /></td></tr>)}</tbody>
                 </table></div>
             )}
         </section>
