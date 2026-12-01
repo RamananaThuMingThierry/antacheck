@@ -2,14 +2,15 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../hooks/useLanguage";
 import { AuditLogsPage } from "../pages/super_admin/AuditLogsPage";
+import { SettingsPage } from "../pages/super_admin/SettingsPage";
 
 const navigation = [
     { id: "dashboard", label: "dashboard", icon: "dashboard" },
-    { id: "settings", label: "settings", icon: "settings" },
     { id: "company", label: "company", icon: "company" },
     { id: "offers", label: "offers", icon: "offers" },
     { id: "modules", label: "modules", icon: "modules" },
     { id: "notifications", label: "notifications", icon: "notifications" },
+    { id: "settings", label: "settings", icon: "settings" },
     { id: "auditLogs", label: "auditLogs", icon: "audit" },
 ];
 
@@ -141,9 +142,11 @@ export function SuperAdminLayout() {
                     </div>
                 </header>
 
-                <main className={`admin-content${activeSection === "auditLogs" ? " admin-content-wide" : ""}`}>
+                <main className={`admin-content${["auditLogs", "settings"].includes(activeSection) ? " admin-content-wide" : ""}`}>
                     {activeSection === "auditLogs" ? (
                         <AuditLogsPage />
+                    ) : activeSection === "settings" ? (
+                        <SettingsPage />
                     ) : activeSection === "dashboard" ? (
                         <>
                             <div className="admin-page-heading">

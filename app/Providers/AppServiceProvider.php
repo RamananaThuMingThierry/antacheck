@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Repositories\AuditLogRepository;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\Models\Permission;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -35,5 +36,7 @@ class AppServiceProvider extends ServiceProvider
                 $modelClass::observe(AuditLogObserver::class);
             }
         }
+
+        Permission::observe(AuditLogObserver::class);
     }
 }
