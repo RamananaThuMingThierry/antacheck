@@ -3,12 +3,18 @@ import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../hooks/useLanguage";
 import { AuditLogsPage } from "../pages/super_admin/AuditLogsPage";
 import { SettingsPage } from "../pages/super_admin/SettingsPage";
+import { ModulesPage } from "../pages/super_admin/ModulesPage";
+import { ServicesPage } from "../pages/super_admin/ServicesPage";
+import { PlansPage } from "../pages/super_admin/PlansPage";
+import { SubscriptionsPage } from "../pages/super_admin/SubscriptionsPage";
 
 const navigation = [
     { id: "dashboard", label: "dashboard", icon: "dashboard" },
     { id: "company", label: "company", icon: "company" },
-    { id: "offers", label: "offers", icon: "offers" },
     { id: "modules", label: "modules", icon: "modules" },
+    { id: "services", label: "services", icon: "services" },
+    { id: "offers", label: "offers", icon: "offers" },
+    { id: "subscriptions", label: "subscriptions", icon: "subscriptions" },
     { id: "notifications", label: "notifications", icon: "notifications" },
     { id: "settings", label: "settings", icon: "settings" },
     { id: "auditLogs", label: "auditLogs", icon: "audit" },
@@ -21,6 +27,8 @@ function NavigationIcon({ name }) {
         company: <><path d="M3 21h18M5 21V6l7-3 7 3v15M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4" /></>,
         offers: <><path d="m20.6 13.4-7.2 7.2a2 2 0 0 1-2.8 0l-7.2-7.2a2 2 0 0 1 0-2.8l7.2-7.2A2 2 0 0 1 12 3h7a2 2 0 0 1 2 2v7a2 2 0 0 1-.4 1.4Z" /><circle cx="16" cy="8" r="1" /></>,
         modules: <><rect x="3" y="3" width="8" height="8" rx="2" /><rect x="13" y="3" width="8" height="8" rx="2" /><rect x="3" y="13" width="8" height="8" rx="2" /><rect x="13" y="13" width="8" height="8" rx="2" /></>,
+        services: <><path d="M12 3v3M12 18v3M3 12h3M18 12h3" /><circle cx="12" cy="12" r="6" /><path d="m9.5 12 1.7 1.7 3.5-3.5" /></>,
+        subscriptions: <><rect x="3" y="5" width="18" height="15" rx="2" /><path d="M7 3v4M17 3v4M3 10h18M7 14h3M7 17h6" /></>,
         notifications: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></>,
         audit: <><path d="M8 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3" /><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M8 11h8M8 15h8M8 19h4" /></>,
     };
@@ -142,11 +150,19 @@ export function SuperAdminLayout() {
                     </div>
                 </header>
 
-                <main className={`admin-content${["auditLogs", "settings"].includes(activeSection) ? " admin-content-wide" : ""}`}>
+                <main className={`admin-content${["auditLogs", "settings", "modules", "services", "offers", "subscriptions"].includes(activeSection) ? " admin-content-wide" : ""}`}>
                     {activeSection === "auditLogs" ? (
                         <AuditLogsPage />
                     ) : activeSection === "settings" ? (
                         <SettingsPage />
+                    ) : activeSection === "modules" ? (
+                        <ModulesPage />
+                    ) : activeSection === "services" ? (
+                        <ServicesPage />
+                    ) : activeSection === "offers" ? (
+                        <PlansPage />
+                    ) : activeSection === "subscriptions" ? (
+                        <SubscriptionsPage />
                     ) : activeSection === "dashboard" ? (
                         <>
                             <div className="admin-page-heading">
@@ -173,7 +189,7 @@ export function SuperAdminLayout() {
                                     <div><p className="admin-eyebrow">{t("quickAccess")}</p><h2 id="shortcuts-heading">{t("managePlatform")}</h2></div>
                                 </div>
                                 <div className="admin-shortcut-grid">
-                                    {[navigation[2], navigation[4], navigation[6]].map((item) => (
+                                    {[navigation[2], navigation[5], navigation[8]].map((item) => (
                                         <button className="admin-shortcut-card" type="button" key={item.id} onClick={() => setActiveSection(item.id)}>
                                             <span className="admin-shortcut-icon"><NavigationIcon name={item.icon} /></span>
                                             <span><strong>{t(item.label)}</strong><small>{t(`${item.id}Description`)}</small></span>

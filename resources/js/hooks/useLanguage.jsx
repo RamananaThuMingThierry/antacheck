@@ -23,7 +23,10 @@ export function LanguageProvider({ children }) {
         }
     }, [language]);
 
-    const t = (key) => translations[language][key];
+    const t = (key, values = {}) => {
+        const message = translations[language][key] ?? key;
+        return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), message);
+    };
 
     return (
         <LanguageContext.Provider value={{ language, setLanguage, t }}>
