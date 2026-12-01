@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
+            $table->uuid('uuid')->unique();
+
             $table->foreignId('organization_id')
                 ->nullable()
                 ->constrained('organizations')

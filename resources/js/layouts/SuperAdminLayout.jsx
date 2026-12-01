@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../hooks/useLanguage";
+import { AuditLogsPage } from "../pages/super_admin/AuditLogsPage";
 
 const navigation = [
     { id: "dashboard", label: "dashboard", icon: "dashboard" },
@@ -32,14 +33,22 @@ export function SuperAdminLayout() {
     const [activeSection, setActiveSection] = useState("dashboard");
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+    const [logoutSubmitting, setLogoutSubmitting] = useState(false);
+    const [logoutError, setLogoutError] = useState(false);
+    const [now, setNow] = useState(() => new Date());
     const currentItem = navigation.find((item) => item.id === activeSection) ?? navigation[0];
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+    useEffect(() => {
+        const timer = window.setInterval(() => setNow(new Date()), 1_000);
+        return () => window.clearInterval(timer);
+    }, []);
 
     useEffect(() => {
         if (!logoutModalOpen) return undefined;
 
         const closeOnEscape = (event) => {
-            if (event.key === "Escape") setLogoutModalOpen(false);
+            if (event.key === "Escape" && !logoutSubmitting) setLogoutModalOpen(false);
         };
 
         document.body.style.overflow = "hidden";
@@ -49,7 +58,32 @@ export function SuperAdminLayout() {
             document.body.style.overflow = "";
             window.removeEventListener("keydown", closeOnEscape);
         };
-    }, [logoutModalOpen]);
+    }, [logoutModalOpen, logoutSubmitting]);
+
+    async function handleLogoutSubmit(event) {
+        event.preventDefault();
+
+        if (logoutSubmitting) return;
+
+        setLogoutSubmitting(true);
+        setLogoutError(false);
+
+        try {
+            const form = event.currentTarget;
+            const response = await fetch(form.action, {
+                method: "POST",
+                body: new FormData(form),
+                credentials: "same-origin",
+                headers: { Accept: "text/html" },
+            });
+
+            if (!response.ok) throw new Error("Logout failed");
+            window.location.replace(response.url || "/login");
+        } catch {
+            setLogoutSubmitting(false);
+            setLogoutError(true);
+        }
+    }
 
     return (
         <div className="admin-shell">
@@ -95,7 +129,9 @@ export function SuperAdminLayout() {
                     <button className="admin-menu-toggle" type="button" aria-label={t("openMenu")} aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(!sidebarOpen)}>
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
                     </button>
-                    <div className="admin-breadcrumb"><span>{t("superAdminShort")}</span><span aria-hidden="true">/</span><strong>{t(currentItem.label)}</strong></div>
+                    <time className="admin-header-datetime" dateTime={now.toISOString()}>
+                        {new Intl.DateTimeFormat(language === "fr" ? "fr-FR" : "en-US", { dateStyle: "full", timeStyle: "medium" }).format(now)}
+                    </time>
                     <div className="admin-topbar-actions">
                         <div className="admin-language-switch" role="group" aria-label={t("language")}>
                             <button type="button" lang="fr" aria-pressed={language === "fr"} onClick={() => setLanguage("fr")}>FR</button>
@@ -105,8 +141,10 @@ export function SuperAdminLayout() {
                     </div>
                 </header>
 
-                <main className="admin-content">
-                    {activeSection === "dashboard" ? (
+                <main className={`admin-content${activeSection === "auditLogs" ? " admin-content-wide" : ""}`}>
+                    {activeSection === "auditLogs" ? (
+                        <AuditLogsPage />
+                    ) : activeSection === "dashboard" ? (
                         <>
                             <div className="admin-page-heading">
                                 <div>
@@ -155,7 +193,7 @@ export function SuperAdminLayout() {
 
             {logoutModalOpen && (
                 <div className="admin-modal-backdrop" onMouseDown={(event) => {
-                    if (event.target === event.currentTarget) setLogoutModalOpen(false);
+                    if (!logoutSubmitting && event.target === event.currentTarget) setLogoutModalOpen(false);
                 }}>
                     <section className="admin-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title" aria-describedby="logout-modal-description">
                         <span className="admin-modal-icon" aria-hidden="true">
@@ -163,11 +201,15 @@ export function SuperAdminLayout() {
                         </span>
                         <h2 id="logout-modal-title">{t("confirmLogout")}</h2>
                         <p id="logout-modal-description">{t("logoutConfirmMessage")}</p>
+                        {logoutError && <p className="admin-modal-error" role="alert">{t("logoutError")}</p>}
                         <div className="admin-modal-actions">
-                            <button className="admin-modal-cancel" type="button" autoFocus onClick={() => setLogoutModalOpen(false)}>{t("cancel")}</button>
-                            <form method="post" action="/logout">
+                            <button className="admin-modal-cancel" type="button" autoFocus disabled={logoutSubmitting} onClick={() => setLogoutModalOpen(false)}>{t("cancel")}</button>
+                            <form method="post" action="/logout" onSubmit={handleLogoutSubmit}>
                                 <input type="hidden" name="_token" value={csrfToken} />
-                                <button className="admin-modal-confirm" type="submit">{t("signOut")}</button>
+                                <button className="admin-modal-confirm" type="submit" disabled={logoutSubmitting}>
+                                    {logoutSubmitting && <span className="admin-spinner" aria-hidden="true" />}
+                                    {t(logoutSubmitting ? "signingOut" : "signOut")}
+                                </button>
                             </form>
                         </div>
                     </section>

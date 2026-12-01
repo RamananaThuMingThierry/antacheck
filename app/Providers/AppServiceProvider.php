@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Contracts\AuditLogInterface;
 use App\Models\User;
+use App\Models\AuditLog;
+use App\Observers\AuditLogObserver;
+use Illuminate\Database\Eloquent\Model;
 use App\Repositories\AuditLogRepository;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -24,5 +27,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('access-super-admin', fn (User $user): bool => $user->canAccessSuperAdmin());
+
+        foreach (glob(app_path('Models/*.php')) ?: [] as $modelPath) {
+            $modelClass = 'App\\Models\\'.pathinfo($modelPath, PATHINFO_FILENAME);
+
+            if ($modelClass !== AuditLog::class && is_subclass_of($modelClass, Model::class)) {
+                $modelClass::observe(AuditLogObserver::class);
+            }
+        }
     }
 }

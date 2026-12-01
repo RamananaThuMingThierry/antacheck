@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\Auth\LoginRequest;
+use App\Services\AuditLogService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -22,10 +23,11 @@ class AuthController extends Controller
         return view('app');
     }
 
-    public function store(LoginRequest $request): JsonResponse|RedirectResponse
+    public function store(LoginRequest $request, AuditLogService $auditLogs): JsonResponse|RedirectResponse
     {
         $request->authenticate();
         $request->session()->regenerate();
+        $auditLogs->recordEvent('AUTH_LOGIN', $request->user(), metadata: ['guard' => 'web']);
 
         if ($request->expectsJson()) {
             return response()->json(['redirect' => route('super-admin', absolute: false)]);
@@ -34,8 +36,9 @@ class AuthController extends Controller
         return to_route('super-admin');
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, AuditLogService $auditLogs): RedirectResponse
     {
+        $auditLogs->recordEvent('AUTH_LOGOUT', $request->user(), metadata: ['guard' => 'web']);
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
