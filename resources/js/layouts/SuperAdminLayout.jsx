@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../hooks/useLanguage";
 
@@ -31,8 +31,25 @@ export function SuperAdminLayout() {
     const { language, setLanguage, t } = useLanguage();
     const [activeSection, setActiveSection] = useState("dashboard");
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [logoutModalOpen, setLogoutModalOpen] = useState(false);
     const currentItem = navigation.find((item) => item.id === activeSection) ?? navigation[0];
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+    useEffect(() => {
+        if (!logoutModalOpen) return undefined;
+
+        const closeOnEscape = (event) => {
+            if (event.key === "Escape") setLogoutModalOpen(false);
+        };
+
+        document.body.style.overflow = "hidden";
+        window.addEventListener("keydown", closeOnEscape);
+
+        return () => {
+            document.body.style.overflow = "";
+            window.removeEventListener("keydown", closeOnEscape);
+        };
+    }, [logoutModalOpen]);
 
     return (
         <div className="admin-shell">
@@ -67,12 +84,9 @@ export function SuperAdminLayout() {
                 <div className="admin-sidebar-footer">
                     <div className="admin-avatar" aria-hidden="true">{(user || "A").charAt(0).toUpperCase()}</div>
                     <div className="admin-user-details"><strong>{user}</strong><span>{t("superAdminShort")}</span></div>
-                    <form method="post" action="/logout">
-                        <input type="hidden" name="_token" value={csrfToken} />
-                        <button className="admin-signout" type="submit" aria-label={t("signOut")} title={t("signOut")}>
-                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg>
-                        </button>
-                    </form>
+                    <button className="admin-signout" type="button" aria-label={t("signOut")} title={t("signOut")} onClick={() => setLogoutModalOpen(true)}>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg>
+                    </button>
                 </div>
             </aside>
 
@@ -138,6 +152,27 @@ export function SuperAdminLayout() {
                     )}
                 </main>
             </div>
+
+            {logoutModalOpen && (
+                <div className="admin-modal-backdrop" onMouseDown={(event) => {
+                    if (event.target === event.currentTarget) setLogoutModalOpen(false);
+                }}>
+                    <section className="admin-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title" aria-describedby="logout-modal-description">
+                        <span className="admin-modal-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg>
+                        </span>
+                        <h2 id="logout-modal-title">{t("confirmLogout")}</h2>
+                        <p id="logout-modal-description">{t("logoutConfirmMessage")}</p>
+                        <div className="admin-modal-actions">
+                            <button className="admin-modal-cancel" type="button" autoFocus onClick={() => setLogoutModalOpen(false)}>{t("cancel")}</button>
+                            <form method="post" action="/logout">
+                                <input type="hidden" name="_token" value={csrfToken} />
+                                <button className="admin-modal-confirm" type="submit">{t("signOut")}</button>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+            )}
         </div>
     );
 }

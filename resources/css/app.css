@@ -176,6 +176,19 @@
 .admin-menu-toggle { display: none; width: 2.35rem; height: 2.35rem; place-items: center; border: 1px solid #e8ede9; border-radius: .6rem; color: #3c4b42; background: #fff; cursor: pointer; }
 .admin-menu-toggle svg { width: 1.15rem; height: 1.15rem; }
 .admin-overlay { display: none; }
+.admin-modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1.25rem; background: rgb(15 27 20 / 48%); backdrop-filter: blur(3px); }
+.admin-confirm-modal { width: min(100%, 27rem); padding: 1.75rem; border: 1px solid #e9eeea; border-radius: 1rem; background: #fff; box-shadow: 0 24px 70px rgb(10 30 18 / 22%); }
+.admin-modal-icon { display: grid; width: 2.8rem; height: 2.8rem; place-items: center; border-radius: .85rem; color: #176843; background: #eaf5ee; }
+.admin-modal-icon svg { width: 1.35rem; height: 1.35rem; }
+.admin-confirm-modal h2 { margin: 1.1rem 0 .45rem; color: #1b2822; font-size: 1.2rem; font-weight: 700; letter-spacing: -.025em; }
+.admin-confirm-modal > p { margin: 0; color: #718077; font-size: .9rem; line-height: 1.6; }
+.admin-modal-actions { display: flex; justify-content: flex-end; gap: .65rem; margin-top: 1.6rem; }
+.admin-modal-actions button { min-height: 2.65rem; padding: .6rem .9rem; border: 1px solid transparent; border-radius: .6rem; cursor: pointer; font-size: .83rem; font-weight: 650; }
+.admin-modal-cancel { border-color: #e3e9e5 !important; color: #536158; background: #fff; }
+.admin-modal-cancel:hover { background: #f6f8f6; }
+.admin-modal-confirm { color: #fff; background: #176843; }
+.admin-modal-confirm:hover { background: #105b3b; }
+.admin-modal-actions button:focus-visible { outline: 3px solid rgb(37 131 87 / 30%); outline-offset: 2px; }
 
 @media (max-width: 1000px) {
     .admin-shell { grid-template-columns: 224px minmax(0, 1fr); }
