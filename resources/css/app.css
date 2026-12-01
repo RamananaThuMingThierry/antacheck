@@ -84,8 +84,11 @@
 .login-input[aria-invalid="true"] { border-color: #c44848; }
 .login-password { position: relative; }
 .login-password .login-input { padding-right: 5rem; }
-.login-password button { position: absolute; top: 50%; right: .9rem; transform: translateY(-50%); border: 0; color: #16734a; background: transparent; cursor: pointer; font-size: .85rem; font-weight: 600; }
+.login-password button { position: absolute; top: 50%; right: .5rem; display: grid; width: 2.5rem; height: 2.5rem; place-items: center; transform: translateY(-50%); padding: .5rem; border: 0; border-radius: .5rem; color: #16734a; background: transparent; cursor: pointer; }
+.login-password button:hover { background: #f1f6f2; }
+.login-password button svg { display: block; width: 1.25rem; height: 1.25rem; }
 .login-error { margin: 0; color: #ad3636; font-size: .9rem; line-height: 1.5; }
+.login-field-error { margin: 0; color: #ad3636; font-size: .85rem; line-height: 1.5; }
 .login-submit { display: flex; align-items: center; justify-content: center; gap: .65rem; min-height: 3.3rem; margin-top: .2rem; padding: .8rem 1rem; border: 0; border-radius: .7rem; color: white; background: #16734a; cursor: pointer; font-weight: 650; transition: background .15s, transform .15s; }
 .login-submit:hover:not(:disabled) { transform: translateY(-1px); background: #105f3c; }
 .login-submit:focus-visible, .language-switch button:focus-visible, .login-password button:focus-visible { outline: 3px solid rgb(37 131 87 / 35%); outline-offset: 3px; }
