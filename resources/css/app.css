@@ -7,3 +7,290 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+:root {
+    --auth-ink: #14243a;
+    --auth-muted: #506078;
+    --auth-blue: #1453b4;
+    --auth-border: #c8d4e4;
+}
+
+.login-page,
+.admin-page {
+    min-height: 100dvh;
+    background: #f7f9fc;
+    color: var(--auth-ink);
+}
+
+.login-page {
+    display: grid;
+    grid-template:
+        'photo header' auto
+        'photo form' 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 clamp(1.5rem, 4vw, 4.5rem);
+    padding: clamp(1rem, 2vw, 1.75rem);
+    background: linear-gradient(150deg, #fff 32%, #f1f6fd 100%);
+}
+
+.login-header,
+.admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.login-header {
+    grid-area: header;
+    padding: 0.375rem clamp(0rem, 1.5vw, 1.5rem) 0.375rem 0;
+}
+
+.auth-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 1.25rem;
+    font-weight: 750;
+    letter-spacing: -0.04em;
+}
+
+.auth-brand img {
+    flex: none;
+}
+
+.language-switch {
+    display: inline-flex;
+    padding: 0.1875rem;
+    gap: 0.1875rem;
+    border: 1px solid #dbe4f0;
+    border-radius: 999px;
+    background: #edf2f9;
+}
+
+.language-switch button {
+    min-width: 2.625rem;
+    min-height: 2.25rem;
+    padding-inline: 0.625rem;
+    border-radius: 999px;
+    color: var(--auth-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.language-switch button:hover {
+    color: var(--auth-blue);
+}
+
+.language-switch button[aria-pressed='true'] {
+    background: #fff;
+    box-shadow: 0 1px 4px #14243a21;
+    color: var(--auth-blue);
+}
+
+.login-photo {
+    grid-area: photo;
+    display: flex;
+    align-items: flex-end;
+    min-height: 30rem;
+    padding: clamp(1.5rem, 4vw, 4.5rem);
+    border-radius: 1.5rem;
+    background-color: #142c49;
+    background-image: linear-gradient(180deg, transparent 46%, #071b3be8 100%), url('/assets/attendance-login.jpg');
+    background-position: center 40%;
+    background-size: cover;
+    color: #fff;
+}
+
+.login-photo p {
+    max-width: 13ch;
+    font-size: clamp(2rem, 3.6vw, 4.25rem);
+    font-weight: 720;
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+}
+
+.login-body {
+    grid-area: form;
+    display: grid;
+    place-items: center;
+    padding: 2.5rem 1.5rem 4.5rem 0;
+}
+
+.login-content {
+    width: min(100%, 25rem);
+}
+
+.login-content h1,
+.admin-content h1 {
+    font-size: clamp(2rem, 3.25vw, 3rem);
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+}
+
+.login-intro,
+.admin-content p {
+    margin-top: 0.875rem;
+    color: var(--auth-muted);
+    line-height: 1.55;
+}
+
+.login-form {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 2rem;
+}
+
+.login-field {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.login-field label {
+    font-size: 0.875rem;
+    font-weight: 650;
+}
+
+.login-input {
+    width: 100%;
+    min-height: 3.25rem;
+    border: 1px solid var(--auth-border);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: #fff;
+}
+
+.login-input::placeholder {
+    color: #64748b;
+}
+
+.login-input[aria-invalid='true'] {
+    border-color: #a5223b;
+}
+
+.login-password {
+    position: relative;
+}
+
+.login-password .login-input {
+    padding-right: 6rem;
+}
+
+.login-password button {
+    position: absolute;
+    inset: 0.25rem 0.375rem 0.25rem auto;
+    padding-inline: 0.625rem;
+    border-radius: 0.5rem;
+    color: var(--auth-blue);
+    font-size: 0.875rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.login-password button:hover {
+    background: #edf3fb;
+}
+
+.login-error {
+    border: 1px solid #f3bcc9;
+    border-radius: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    background: #fff1f4;
+    color: #8a1830;
+    font-size: 0.875rem;
+}
+
+.login-submit {
+    position: relative;
+    min-height: 3.25rem;
+    border-radius: 0.75rem;
+    padding: 0.75rem 2.75rem;
+    background: var(--auth-blue);
+    box-shadow: 0 6px 16px #1453b429;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.login-submit:hover:not(:disabled) {
+    background: #104693;
+}
+
+.login-submit:disabled {
+    background: #4b6490;
+    cursor: wait;
+}
+
+.login-submit span {
+    position: absolute;
+    right: 1.125rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.25rem;
+}
+
+:is(.login-page, .admin-page) :focus-visible {
+    outline: 2px solid var(--auth-blue);
+    outline-offset: 3px;
+}
+
+.admin-header {
+    padding: 1rem clamp(1rem, 4vw, 3rem);
+    border-bottom: 1px solid #dbe4f0;
+    background: #fff;
+}
+
+.admin-content {
+    padding: clamp(1.5rem, 5vw, 4rem);
+    color: var(--auth-ink);
+}
+
+.admin-logout {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--auth-border);
+    border-radius: 0.75rem;
+    color: var(--auth-blue);
+    font-size: 0.875rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.admin-logout:hover {
+    background: #edf3fb;
+}
+
+@media (max-width: 47.99rem) {
+    .login-page {
+        grid-template:
+            'header' auto
+            'photo' auto
+            'form' 1fr / minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .login-header {
+        padding: 0;
+    }
+
+    .login-photo {
+        min-height: clamp(11rem, 37vw, 17rem);
+        padding: 1rem;
+        border-radius: 1rem;
+        background-image: linear-gradient(180deg, transparent 15%, #071b3bd9 100%), url('/assets/attendance-login.jpg');
+        background-position: center 34%;
+    }
+
+    .login-photo p {
+        max-width: 21ch;
+        font-size: clamp(1.375rem, 4vw, 2rem);
+        text-wrap: wrap;
+    }
+
+    .login-body {
+        align-items: start;
+        padding: 1rem 0.25rem 2rem;
+    }
+}
