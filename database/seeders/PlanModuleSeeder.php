@@ -19,9 +19,9 @@ class PlanModuleSeeder extends Seeder
         $now = now();
 
         $modulesByPlan = [
-            'STARTER' => ['attendance', 'employees', 'scheduling', 'leave_management', 'reports', 'organization_structure', 'badges'],
-            'BUSINESS' => ['attendance', 'employees', 'scheduling', 'leave_management', 'reports', 'organization_structure', 'cooperatives', 'counter_attendance', 'manifolds', 'equipment', 'badges', 'devices', 'missions', 'approvals', 'user_management'],
-            'ENTERPRISE' => ['attendance', 'employees', 'scheduling', 'leave_management', 'reports', 'organization_structure', 'cooperatives', 'counter_attendance', 'manifolds', 'equipment', 'badges', 'devices', 'missions', 'approvals', 'user_management'],
+            'starter' => ['attendance', 'employees', 'scheduling', 'leave_management', 'reports', 'organization_structure', 'badges'],
+            'business' => ['attendance', 'employees', 'scheduling', 'leave_management', 'reports', 'organization_structure', 'cooperatives', 'counter_attendance', 'manifolds', 'equipment', 'badges', 'devices', 'missions', 'approvals', 'user_management'],
+            'enterprise' => ['attendance', 'employees', 'scheduling', 'leave_management', 'reports', 'organization_structure', 'cooperatives', 'counter_attendance', 'manifolds', 'equipment', 'badges', 'devices', 'missions', 'approvals', 'user_management'],
         ];
         $assignments = [];
 

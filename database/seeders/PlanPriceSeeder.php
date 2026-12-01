@@ -15,10 +15,10 @@ class PlanPriceSeeder extends Seeder
         $effectiveFrom = '2026-01-01 00:00:00';
         $now = now();
         $definitions = [
-            ['STARTER', 'monthly', 25000.00],
-            ['STARTER', 'yearly', 250000.00],
-            ['BUSINESS', 'monthly', 75000.00],
-            ['BUSINESS', 'yearly', 750000.00],
+            ['starter', 'monthly', '25000.00'],
+            ['starter', 'yearly', '250000.00'],
+            ['business', 'monthly', '75000.00'],
+            ['business', 'yearly', '750000.00'],
         ];
         $prices = [];
 

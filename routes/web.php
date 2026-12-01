@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\SuperAdminSettingsController;
 use App\Http\Controllers\Web\PaymentMethodController;
 use App\Http\Controllers\Web\ModuleController;
 use App\Http\Controllers\Web\ServiceController;
+use App\Http\Controllers\Web\PlanController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -65,6 +66,17 @@ Route::prefix('super-admin/services')
         Route::post('/', 'store')->name('store');
         Route::put('/{serviceId}', 'update')->name('update');
         Route::delete('/{serviceId}', 'destroy')->name('destroy');
+    });
+
+Route::prefix('super-admin/plans')
+    ->middleware(['auth:web', 'can:access-super-admin'])
+    ->name('super-admin.plans.')
+    ->controller(PlanController::class)
+    ->group(function (): void {
+        Route::get('/data', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{planId}', 'update')->name('update');
+        Route::delete('/{planId}', 'destroy')->name('destroy');
     });
 
 Route::fallback(fn () => response()->view('app', [], 404));

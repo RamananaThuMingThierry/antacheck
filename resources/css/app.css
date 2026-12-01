@@ -298,6 +298,52 @@
 .service-form-options > label { display: flex; align-items: center; gap: .55rem; color: #526057; font-size: .77rem; }
 .service-form-options .settings-checkbox { margin: 0; }
 .service-method-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.plan-editor-modal { max-height: min(94vh, 64rem); overflow-y: auto; }
+.plan-form-section { display: grid; gap: .75rem; padding-top: .8rem; border-top: 1px solid #edf0ee; }
+.plan-form-section h3 { margin: 0; color: #344238; font-size: .85rem; }
+.plan-form-grid, .plan-price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.plan-price-card { display: grid; align-content: start; gap: .7rem; min-width: 0; margin: 0; padding: .8rem; border: 1px solid #e5ebe7; border-radius: .65rem; }
+.plan-price-card legend { padding: 0 .3rem; color: #526057; font-size: .76rem; font-weight: 700; }
+.plan-price-card > label:not(.settings-checkbox), .plan-price-card .plan-form-grid > label { display: grid; gap: .4rem; color: #526057; font-size: .73rem; font-weight: 650; }
+.plan-price-card input:not([type="checkbox"]) { width: 100%; min-height: 2.7rem; padding: .6rem .7rem; border: 1px solid #dfe6e1; border-radius: .5rem; outline: none; color: #26342c; background: #fff; font: inherit; font-size: .82rem; font-weight: 450; }
+.plan-price-card input:not([type="checkbox"]):focus { border-color: #258357; box-shadow: 0 0 0 3px rgb(37 131 87 / 10%); }
+.plan-price-card input[type="date"] { min-width: 0; }
+.plan-module-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+.plan-module-grid > label { display: flex; align-items: flex-start; gap: .5rem; min-width: 0; padding: .65rem; border: 1px solid #e8ede9; border-radius: .55rem; color: #526057; font-size: .75rem; }
+.plan-module-grid small { display: block; margin-top: .2rem; color: #8b9690; font-size: .67rem; }
+.plan-form-flags { display: flex; flex-wrap: wrap; gap: 1rem; }
+.plan-form-flags .settings-checkbox { display: flex; align-items: center; gap: .45rem; color: #526057; font-size: .77rem; }
+.plan-creation-page { display: grid; gap: 1rem; }
+.plan-creation-top { display: flex; justify-content: flex-start; }
+.plan-stepper { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; border: 1px solid #e8ede9; border-radius: .8rem; background: #fff; }
+.plan-stepper-item { display: flex; align-items: center; gap: .65rem; min-width: 0; padding: .9rem 1rem; color: #859189; font-size: .78rem; }
+.plan-stepper-item + .plan-stepper-item { border-left: 1px solid #edf0ee; }
+.plan-stepper-item > span { display: grid; width: 1.8rem; height: 1.8rem; flex: none; place-items: center; border-radius: 50%; color: #7b8980; background: #f0f3f1; font-size: .73rem; font-weight: 700; }
+.plan-stepper-item strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+.plan-stepper-item.is-current { color: #176843; background: #f7fbf8; }
+.plan-stepper-item.is-current > span, .plan-stepper-item.is-complete > span { color: #fff; background: #176843; }
+.plan-stepper-item.is-complete { color: #28724b; }
+.plan-wizard-card { padding-bottom: 0; }
+.plan-wizard-card { width: 100%; }
+.plan-form-identity { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.plan-form-identity > label { display: grid; gap: .45rem; color: #526057; font-size: .8rem; font-weight: 650; }
+.plan-form-identity input { width: 100%; min-height: 3.2rem; padding: .8rem .9rem; border: 1px solid #dfe6e1; border-radius: .6rem; outline: none; color: #26342c; background: #fff; font: inherit; font-size: .95rem; font-weight: 500; }
+.plan-form-identity input:focus { border-color: #258357; box-shadow: 0 0 0 3px rgb(37 131 87 / 10%); }
+.plan-wizard-heading { padding: 1.35rem 1.4rem 1rem; border-bottom: 1px solid #edf0ee; }
+.plan-wizard-heading h2 { margin: 0; color: #25332b; font-size: 1.05rem; }
+.plan-wizard-heading p { margin: .4rem 0 0; color: #839087; font-size: .78rem; line-height: 1.5; }
+.plan-wizard-content { display: grid; gap: 1rem; padding: 1.3rem 1.4rem; }
+.plan-wizard-field { display: grid; gap: .4rem; color: #526057; font-size: .77rem; font-weight: 650; }
+.plan-wizard-field textarea { width: 100%; padding: .7rem .75rem; border: 1px solid #dfe6e1; border-radius: .55rem; color: #26342c; background: #fff; font: inherit; font-size: .82rem; font-weight: 450; }
+.plan-wizard-hint { margin: 0; color: #839087; font-size: .76rem; }
+.plan-wizard-error { margin: 0 1.4rem 1rem; }
+.plan-wizard-footer { display: flex; justify-content: flex-end; gap: .65rem; padding: 1rem 1.4rem; border-top: 1px solid #edf0ee; }
+.plan-wizard-footer > button { flex: 0 1 10rem; min-height: 2.55rem; padding: .5rem .75rem; font-size: .8rem; }
+.plan-limits-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.plan-limits-grid > label { display: grid; align-content: start; gap: .35rem; min-width: 0; color: #526057; font-size: .72rem; font-weight: 650; }
+.plan-limits-grid input { width: 100%; min-height: 2.5rem; padding: .55rem .65rem; border: 1px solid #dfe6e1; border-radius: .5rem; outline: none; color: #26342c; background: #fff; font: inherit; font-size: .8rem; font-weight: 450; }
+.plan-limits-grid input:focus { border-color: #258357; box-shadow: 0 0 0 3px rgb(37 131 87 / 10%); }
+.plan-limits-grid small { min-height: .9rem; color: #8b9690; font-size: .65rem; font-weight: 450; }
 .audit-filter-modal { width: min(100%, 34rem); padding: 1.5rem; border: 1px solid #e9eeea; border-radius: 1rem; background: #fff; box-shadow: 0 24px 70px rgb(10 30 18 / 22%); }
 .audit-detail-modal { width: min(100%, 58rem); max-height: min(90vh, 52rem); padding: 1.5rem; overflow: auto; border: 1px solid #e9eeea; border-radius: 1rem; background: #fff; box-shadow: 0 24px 70px rgb(10 30 18 / 22%); }
 .audit-detail-modal .audit-detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -380,6 +426,13 @@
     .modules-toolbar .audit-search-field { flex-basis: 100%; max-width: none; margin-right: 0; }
     .modules-per-page { flex: 1; }
     .modules-per-page select { margin-left: auto; }
+    .plan-form-grid, .plan-price-grid { grid-template-columns: minmax(0, 1fr); }
+    .plan-limits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .plan-module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .plan-stepper-item { justify-content: center; padding: .65rem .4rem; }
+    .plan-stepper-item strong { display: none; }
+    .plan-wizard-heading, .plan-wizard-content { padding-right: 1rem; padding-left: 1rem; }
+    .plan-wizard-footer { padding-right: 1rem; padding-left: 1rem; }
 }
 
 @media (max-width: 420px) {

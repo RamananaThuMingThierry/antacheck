@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Plan;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -77,11 +76,11 @@ class PlanSeeder extends Seeder
             ],
         ];
 
-        foreach ($plans as $plan) {
-            Plan::firstOrCreate(
-                ['code' => $plan['code']],
-                $plan
-            );
-        }
+        $now = now();
+        DB::table('plans')->upsert(
+            array_map(fn (array $plan): array => [...$plan, 'created_at' => $now, 'updated_at' => $now, 'deleted_at' => null], $plans),
+            ['code'],
+            ['name', 'description', 'max_employees', 'max_users', 'max_sites', 'max_devices', 'max_cooperatives', 'max_counters', 'trial_days', 'is_custom', 'is_public', 'is_active', 'sort_order', 'updated_at', 'deleted_at'],
+        );
     }
 }
