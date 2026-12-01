@@ -299,6 +299,7 @@
 .service-form-options .settings-checkbox { margin: 0; }
 .service-method-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 .plan-editor-modal { max-height: min(94vh, 64rem); overflow-y: auto; }
+.subscription-modal-xl { width: min(100%, 80rem); max-height: min(94vh, 64rem); overflow-y: auto; }
 .plan-form-section { display: grid; gap: .75rem; padding-top: .8rem; border-top: 1px solid #edf0ee; }
 .plan-form-section h3 { margin: 0; color: #344238; font-size: .85rem; }
 .plan-form-grid, .plan-price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
@@ -313,6 +314,9 @@
 .plan-module-grid small { display: block; margin-top: .2rem; color: #8b9690; font-size: .67rem; }
 .plan-form-flags { display: flex; flex-wrap: wrap; gap: 1rem; }
 .plan-form-flags .settings-checkbox { display: flex; align-items: center; gap: .45rem; color: #526057; font-size: .77rem; }
+.status-trial { color: #37699c; background: #edf5ff; }
+.status-past_due { color: #946716; background: #fff6dd; }
+.status-expired, .status-cancelled { color: #68736c; background: #eef1ef; }
 .plan-creation-page { display: grid; gap: 1rem; }
 .plan-creation-top { display: flex; justify-content: flex-start; }
 .plan-stepper { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; border: 1px solid #e8ede9; border-radius: .8rem; background: #fff; }
@@ -363,6 +367,12 @@
 .admin-overlay { display: none; }
 .admin-modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1.25rem; background: rgb(15 27 20 / 48%); backdrop-filter: blur(3px); }
 .admin-confirm-modal { width: min(100%, 27rem); padding: 1.75rem; border: 1px solid #e9eeea; border-radius: 1rem; background: #fff; box-shadow: 0 24px 70px rgb(10 30 18 / 22%); }
+.admin-modal-backdrop .subscription-modal-xl { width: min(100%, 80rem); max-height: min(94vh, 64rem); overflow-y: auto; }
+.subscription-modal-xl { scrollbar-width: thin; scrollbar-color: #cbd5ce transparent; }
+.subscription-modal-xl::-webkit-scrollbar { width: 4px; height: 4px; }
+.subscription-modal-xl::-webkit-scrollbar-track { background: transparent; }
+.subscription-modal-xl::-webkit-scrollbar-thumb { border-radius: 999px; background: #cbd5ce; }
+.subscription-modal-xl::-webkit-scrollbar-thumb:hover { background: #9eada2; }
 .admin-modal-icon { display: grid; width: 2.8rem; height: 2.8rem; place-items: center; border-radius: .85rem; color: #176843; background: #eaf5ee; }
 .admin-modal-icon svg { width: 1.35rem; height: 1.35rem; }
 .admin-confirm-modal h2 { margin: 1.1rem 0 .45rem; color: #1b2822; font-size: 1.2rem; font-weight: 700; letter-spacing: -.025em; }

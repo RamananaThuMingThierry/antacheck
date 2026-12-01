@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             PlanSeeder::class,
             PlanPriceSeeder::class,
             PlanModuleSeeder::class,
+            SubscriptionSeeder::class,
+            SubscriptionItemSeeder::class,
             PermissionSeeder::class,
             RoleSeeder::class,
             SuperAdminSeeder::class,

@@ -7,6 +7,7 @@ use App\Contracts\PaymentMethodInterface;
 use App\Contracts\ModuleInterface;
 use App\Contracts\ServiceInterface;
 use App\Contracts\PlanInterface;
+use App\Contracts\SubscriptionInterface;
 use App\Models\User;
 use App\Models\AuditLog;
 use App\Observers\AuditLogObserver;
@@ -16,6 +17,7 @@ use App\Repositories\PaymentMethodRepository;
 use App\Repositories\ModuleRepository;
 use App\Repositories\ServiceRepository;
 use App\Repositories\PlanRepository;
+use App\Repositories\SubscriptionRepository;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Permission\Models\Permission;
@@ -32,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ModuleInterface::class, ModuleRepository::class);
         $this->app->bind(ServiceInterface::class, ServiceRepository::class);
         $this->app->bind(PlanInterface::class, PlanRepository::class);
+        $this->app->bind(SubscriptionInterface::class, SubscriptionRepository::class);
     }
 
     /**
