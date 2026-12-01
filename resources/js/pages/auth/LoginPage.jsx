@@ -83,6 +83,7 @@ export function LoginPage() {
             </header>
 
             <aside className="login-photo">
+                <img className="login-photo-image" src="/attendance-login.jpg" alt="" />
                 <p>{t("attendance")}</p>
             </aside>
 
@@ -104,8 +105,10 @@ export function LoginPage() {
                                 maxLength={255}
                                 aria-invalid={error === "emailRequired"}
                                 aria-describedby={error === "emailRequired" ? "login-error" : undefined}
+                                onChange={() => setError("")}
                                 required
                             />
+                            {error === "emailRequired" && <p id="login-error" className="login-field-error" role="alert">{t(error)}</p>}
                         </div>
 
                         <div className="login-field">
@@ -119,15 +122,37 @@ export function LoginPage() {
                                     autoComplete="current-password"
                                     aria-invalid={error === "passwordRequired"}
                                     aria-describedby={error === "passwordRequired" ? "login-error" : undefined}
+                                    onChange={() => setError("")}
                                     required
                                 />
-                                <button type="button" onClick={() => setPasswordVisible(!passwordVisible)} aria-controls="password">
-                                    {t(passwordVisible ? "hidePassword" : "showPassword")}
+                                <button
+                                    type="button"
+                                    onClick={() => setPasswordVisible(!passwordVisible)}
+                                    aria-label={t(passwordVisible ? "hidePassword" : "showPassword")}
+                                    aria-pressed={passwordVisible}
+                                    aria-controls="password"
+                                >
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                        {passwordVisible ? (
+                                            <>
+                                                <path d="M3 3l18 18" />
+                                                <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+                                                <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 8.5 4.5 9.5 7-.4 1-1.2 2.1-2.3 3.1" />
+                                                <path d="M6.2 6.2C3.9 7.7 2.7 10 2.5 12c.5 1.3 1.7 3 3.5 4.3A10 10 0 0012 19c1.1 0 2.1-.2 3-.5" />
+                                            </>
+                                        ) : (
+                                            <>
+                                                <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" />
+                                                <circle cx="12" cy="12" r="3" />
+                                            </>
+                                        )}
+                                    </svg>
                                 </button>
                             </div>
+                            {error === "passwordRequired" && <p id="login-error" className="login-field-error" role="alert">{t(error)}</p>}
                         </div>
 
-                        {error && <p id="login-error" className="login-error" role="alert">{t(error)}</p>}
+                        {error && error !== "emailRequired" && error !== "passwordRequired" && <p id="login-error" className="login-error" role="alert">{t(error)}</p>}
 
                         <button className="login-submit" type="submit" disabled={submitting}>
                             {t(submitting ? "signingIn" : "signIn")}

@@ -17,6 +17,7 @@ class AuditLogIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'search' => ['sometimes', 'nullable', 'string', 'max:200'],
             'action' => ['sometimes', 'string', 'max:100'],
             'event' => ['sometimes', 'string', 'max:100'],
             'user_id' => ['sometimes', 'integer', 'min:1'],

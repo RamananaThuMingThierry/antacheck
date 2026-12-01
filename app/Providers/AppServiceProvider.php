@@ -3,10 +3,16 @@
 namespace App\Providers;
 
 use App\Contracts\AuditLogInterface;
+use App\Contracts\PaymentMethodInterface;
 use App\Models\User;
+use App\Models\AuditLog;
+use App\Observers\AuditLogObserver;
+use Illuminate\Database\Eloquent\Model;
 use App\Repositories\AuditLogRepository;
+use App\Repositories\PaymentMethodRepository;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\Models\Permission;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AuditLogInterface::class, AuditLogRepository::class);
+        $this->app->bind(PaymentMethodInterface::class, PaymentMethodRepository::class);
     }
 
     /**
@@ -24,5 +31,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('access-super-admin', fn (User $user): bool => $user->canAccessSuperAdmin());
+
+        foreach (glob(app_path('Models/*.php')) ?: [] as $modelPath) {
+            $modelClass = 'App\\Models\\'.pathinfo($modelPath, PATHINFO_FILENAME);
+
+            if ($modelClass !== AuditLog::class && is_subclass_of($modelClass, Model::class)) {
+                $modelClass::observe(AuditLogObserver::class);
+            }
+        }
+
+        Permission::observe(AuditLogObserver::class);
     }
 }

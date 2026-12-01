@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Api\AuditLogController;
+use App\Http\Controllers\Web\SuperAdminSettingsController;
+use App\Http\Controllers\Web\PaymentMethodController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -13,5 +16,31 @@ Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth:web
 Route::get('/super-admin', fn (Request $request) => view('app', ['userName' => $request->user()->pseudo]))
     ->middleware(['auth:web', 'can:access-super-admin'])
     ->name('super-admin');
+
+Route::get('/super-admin/audit-logs/data', [AuditLogController::class, 'index'])
+    ->middleware(['auth:web', 'can:access-super-admin'])
+    ->name('super-admin.audit-logs.index');
+
+Route::prefix('super-admin/settings')
+    ->middleware(['auth:web', 'can:access-super-admin'])
+    ->name('super-admin.settings.')
+    ->group(function (): void {
+        Route::controller(SuperAdminSettingsController::class)->group(function (): void {
+            Route::get('/platform', 'platform')->name('platform');
+            Route::get('/managements', 'managements')->name('managements');
+            Route::get('/roles', 'roles')->name('roles.index');
+            Route::get('/permissions', 'permissions')->name('permissions.index');
+            Route::post('/permissions', 'storePermission')->name('permissions.store');
+            Route::put('/permissions/{permissionId}', 'updatePermission')->name('permissions.update');
+            Route::delete('/permissions/{permissionId}', 'destroyPermission')->name('permissions.destroy');
+        });
+
+        Route::controller(PaymentMethodController::class)->prefix('payment-methods')->name('payment-methods.')->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::put('/{paymentMethodId}', 'update')->name('update');
+            Route::delete('/{paymentMethodId}', 'destroy')->name('destroy');
+        });
+    });
 
 Route::fallback(fn () => response()->view('app', [], 404));
