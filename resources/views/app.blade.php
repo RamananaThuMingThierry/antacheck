@@ -12,6 +12,6 @@
         @endunless
     </head>
     <body>
-        <div id="app"></div>
+        <div id="app" @isset($userName) data-user="{{ $userName }}" @endisset></div>
     </body>
 </html>
