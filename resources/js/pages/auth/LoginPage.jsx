@@ -83,6 +83,7 @@ export function LoginPage() {
             </header>
 
             <aside className="login-photo">
+                <img className="login-photo-image" src="/attendance-login.jpg" alt="" />
                 <p>{t("attendance")}</p>
             </aside>
 
