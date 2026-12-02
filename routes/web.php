@@ -36,6 +36,7 @@ Route::prefix('super-admin/organizations')
         Route::get('/', $superAdminPage)->name('page');
         Route::get('/data', 'index')->name('index');
         Route::get('/create', 'form')->name('create');
+        Route::get('/{organization}/manage', 'form')->whereNumber('organization')->name('manage');
         Route::get('/{organization}/edit', 'form')->whereNumber('organization')->name('edit');
         Route::post('/', 'store')->name('store');
         Route::patch('/{organization}', 'update')->whereNumber('organization')->name('update');

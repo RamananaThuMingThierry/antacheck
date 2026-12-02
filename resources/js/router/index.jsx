@@ -5,6 +5,7 @@ import { SuperAdminLayout } from "../layouts/SuperAdminLayout";
 import { LoginPage } from "../pages/auth/LoginPage";
 import { FormOrganizationsPage, loadOrganizationForm } from "../pages/super_admin/FormOrganizationsPage";
 import { OrganizationsPage } from "../pages/super_admin/OrganizationsPage";
+import { ManageOrganizationPage } from "../pages/super_admin/ManageOrganizationPage";
 import { RequireAuth } from "./RequireAuth";
 
 function NotFound() {
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
                                     { index: true, element: <OrganizationsPage /> },
                                     { path: "create", element: <FormOrganizationsPage />, loader: loadOrganizationForm },
                                     { path: ":organizationId/edit", element: <FormOrganizationsPage />, loader: loadOrganizationForm },
+                                    { path: ":organizationId/manage", element: <ManageOrganizationPage />, loader: loadOrganizationForm },
                                 ],
                             },
                         ],
