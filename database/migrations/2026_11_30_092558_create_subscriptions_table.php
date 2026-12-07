@@ -100,6 +100,8 @@ return new class extends Migration
 
             $table->timestamps();
 
+
+            $table->softDeletes();
             // Optimisation des recherches
             $table->index([
                 'organization_id',

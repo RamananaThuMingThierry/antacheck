@@ -35,4 +35,6 @@ class Subscription extends Model
     public function planPrice(): BelongsTo { return $this->belongsTo(PlanPrice::class); }
 
     public function items(): HasMany { return $this->hasMany(SubscriptionItem::class); }
+
+    public function invoices(): HasMany { return $this->hasMany(Invoice::class); }
 }

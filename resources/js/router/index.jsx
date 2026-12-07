@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { useLanguage } from "../hooks/useLanguage";
 import { RootLayout } from "../layouts/RootLayout";
 import { SuperAdminLayout } from "../layouts/SuperAdminLayout";
+import { OrganizationAdminLayout } from "../layouts/OrganizationAdminLayout";
 import { LoginPage } from "../pages/auth/LoginPage";
 import { FormOrganizationsPage, loadOrganizationForm } from "../pages/super_admin/FormOrganizationsPage";
 import { OrganizationsPage } from "../pages/super_admin/OrganizationsPage";
@@ -28,6 +29,7 @@ export const router = createBrowserRouter([
             {
                 element: <RequireAuth />,
                 children: [
+                    { path: "/admin", element: <OrganizationAdminLayout /> },
                     {
                         path: "/super-admin",
                         element: <SuperAdminLayout />,

@@ -46,6 +46,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('access-super-admin', fn (User $user): bool => $user->canAccessSuperAdmin());
+        Gate::define('access-organization-admin', fn (User $user): bool => $user->canAccessOrganizationAdmin());
 
         foreach (glob(app_path('Models/*.php')) ?: [] as $modelPath) {
             $modelClass = 'App\\Models\\'.pathinfo($modelPath, PATHINFO_FILENAME);

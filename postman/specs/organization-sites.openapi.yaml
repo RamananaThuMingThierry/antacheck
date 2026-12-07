@@ -1,0 +1,202 @@
+openapi: 3.1.0
+info:
+  title: AntaCheck organization sites
+  version: 1.0.0
+  description: CRUD for sites scoped to the authenticated user's active organization-admin membership.
+servers:
+  - url: /
+security:
+  - webSession: []
+paths:
+  /admin/sites:
+    get:
+      operationId: listOrganizationSites
+      summary: List sites for the authenticated organization
+      responses:
+        '200':
+          description: Sites ordered by main site, name, and code.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Site'
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+    post:
+      operationId: createOrganizationSite
+      summary: Create a site for the authenticated organization
+      parameters:
+        - $ref: '#/components/parameters/csrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SiteInput'
+      responses:
+        '201':
+          description: Site created.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Site'
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+        '409':
+          description: The active subscription's site limit has been reached.
+        '419':
+          description: CSRF token missing or expired.
+        '422':
+          description: Invalid site details or code already used in this organization.
+  /admin/sites/{siteId}:
+    parameters:
+      - name: siteId
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    put:
+      operationId: updateOrganizationSite
+      summary: Update a site in the authenticated organization
+      parameters:
+        - $ref: '#/components/parameters/csrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SiteInput'
+      responses:
+        '200':
+          description: Site updated.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Site'
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+        '404':
+          description: Site not found in the authenticated organization.
+        '419':
+          description: CSRF token missing or expired.
+        '422':
+          description: Invalid site details or code already used in this organization.
+    delete:
+      operationId: archiveOrganizationSite
+      summary: Soft-delete a site in the authenticated organization
+      parameters:
+        - $ref: '#/components/parameters/csrfToken'
+      responses:
+        '200':
+          description: Site archived.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+        '404':
+          description: Site not found in the authenticated organization.
+        '419':
+          description: CSRF token missing or expired.
+components:
+  securitySchemes:
+    webSession:
+      type: apiKey
+      in: cookie
+      name: laravel_session
+  parameters:
+    csrfToken:
+      name: X-CSRF-TOKEN
+      in: header
+      required: true
+      schema:
+        type: string
+  schemas:
+    SiteInput:
+      type: object
+      required: [code, name, type, country, timezone, is_main, status]
+      properties:
+        code:
+          type: string
+          maxLength: 50
+          pattern: '^[A-Za-z0-9_-]+$'
+        name:
+          type: string
+          maxLength: 150
+        type:
+          type: string
+          enum: [headquarters, branch, office, warehouse, operational, other]
+        description:
+          type: [string, 'null']
+        email:
+          type: [string, 'null']
+          format: email
+        phone:
+          type: [string, 'null']
+          maxLength: 30
+        secondary_phone:
+          type: [string, 'null']
+          maxLength: 30
+        address:
+          type: [string, 'null']
+        city:
+          type: [string, 'null']
+          maxLength: 100
+        region:
+          type: [string, 'null']
+          maxLength: 100
+        country:
+          type: string
+          minLength: 2
+          maxLength: 2
+        latitude:
+          type: [number, 'null']
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: [number, 'null']
+          minimum: -180
+          maximum: 180
+        timezone:
+          type: string
+          maxLength: 100
+        is_main:
+          type: boolean
+        status:
+          type: string
+          enum: [active, inactive, suspended, closed]
+    Site:
+      allOf:
+        - $ref: '#/components/schemas/SiteInput'
+        - type: object
+          required: [id, organization_id, created_at, updated_at]
+          properties:
+            id:
+              type: integer
+            organization_id:
+              type: integer
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time

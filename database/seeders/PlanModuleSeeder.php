@@ -20,10 +20,15 @@ class PlanModuleSeeder extends Seeder
 
         $modulesByPlan = [
             'starter' => ['attendance', 'employees', 'scheduling', 'leave_management', 'reports', 'organization_structure', 'badges'],
-            'business' => ['attendance', 'employees', 'scheduling', 'leave_management', 'reports', 'organization_structure', 'cooperatives', 'counter_attendance', 'manifolds', 'equipment', 'badges', 'devices', 'missions', 'approvals', 'user_management'],
-            'enterprise' => ['attendance', 'employees', 'scheduling', 'leave_management', 'reports', 'organization_structure', 'cooperatives', 'counter_attendance', 'manifolds', 'equipment', 'badges', 'devices', 'missions', 'approvals', 'user_management'],
+            'business' => ['attendance', 'employees', 'scheduling', 'leave_management', 'reports', 'organization_structure', 'equipment', 'badges', 'devices', 'missions', 'approvals', 'user_management'],
+            'enterprise' => ['attendance', 'employees', 'scheduling', 'leave_management', 'reports', 'organization_structure', 'equipment', 'badges', 'devices', 'missions', 'approvals', 'user_management'],
         ];
         $assignments = [];
+
+        DB::table('plan_modules')
+            ->whereIn('plan_id', array_values(array_intersect_key($planIds->all(), $modulesByPlan)))
+            ->whereIn('module_id', array_values(array_intersect_key($moduleIds->all(), array_flip(['cooperatives', 'counter_attendance', 'manifolds']))))
+            ->delete();
 
         foreach ($modulesByPlan as $planCode => $codes) {
             if (! isset($planIds[$planCode])) {

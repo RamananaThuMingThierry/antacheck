@@ -1,0 +1,454 @@
+openapi: 3.1.0
+info:
+  title: AntaCheck organization invoices
+  version: 1.0.0
+  description: >-
+    Super-admin invoice listing and generation. Saving a pending subscription creates or updates its unpaid invoice;
+    adding modules to a paid subscription creates or extends an unpaid add-on invoice. A paid invoice locks the offer
+    only through the subscription billing period.
+servers:
+  - url: /
+security:
+  - webSession: []
+paths:
+  /super-admin/organizations/{organizationToken}/offer:
+    put:
+      operationId: saveOrganizationOffer
+      summary: Save an organization's offer and synchronize its invoice
+      parameters:
+        - $ref: '#/components/parameters/organizationToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plan_id, billing_cycle, modules]
+              properties:
+                plan_id:
+                  type: integer
+                plan_price_id:
+                  type: [integer, 'null']
+                billing_cycle:
+                  type: string
+                  enum: [monthly, yearly]
+                modules:
+                  type: array
+                  items:
+                    type: object
+                    required: [module_id, unit_price, service_ids]
+                    properties:
+                      module_id:
+                        type: integer
+                      unit_price:
+                        type: number
+                      service_ids:
+                        type: array
+                        items:
+                          type: integer
+      responses:
+        '200':
+          description: Existing subscription updated. Its unpaid invoice is synchronized, or a new add-on invoice is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferResponse'
+        '201':
+          description: Subscription created and its initial invoice generated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferResponse'
+        '401':
+          description: Authentication required.
+        '403':
+          description: Super-admin access required.
+        '404':
+          description: Organization or plan not found.
+        '422':
+          description: Invalid offer, billing cycle, module or service selection.
+  /super-admin/organizations/{organizationToken}/invoices:
+    get:
+      operationId: listOrganizationInvoices
+      summary: List invoices for an organization
+      parameters:
+        - $ref: '#/components/parameters/organizationToken'
+      responses:
+        '200':
+          description: Invoices ordered by issue date, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Invoice'
+        '401':
+          description: Authentication required.
+        '403':
+          description: Super-admin access required.
+        '404':
+          description: Organization not found.
+  /super-admin/organizations/{organizationToken}/subscriptions/{subscriptionId}/invoice:
+    post:
+      operationId: generatePendingSubscriptionInvoice
+      summary: Generate or retrieve the initial invoice for a pending subscription
+      description: Repeated requests return the same invoice. The subscription must belong to the organization and remain pending.
+      parameters:
+        - $ref: '#/components/parameters/organizationToken'
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '201':
+          description: Invoice created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '200':
+          description: Existing invoice returned; no duplicate created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '401':
+          description: Authentication required.
+        '403':
+          description: Super-admin access required.
+        '404':
+          description: Organization or its subscription was not found.
+        '409':
+          description: Subscription is not pending.
+        '419':
+          description: CSRF token missing or expired.
+  /super-admin/organizations/{organizationToken}/invoices/{invoiceId}/payments:
+    post:
+      operationId: recordInvoicePayment
+      summary: Record a payment awaiting super-admin verification
+      parameters:
+        - $ref: '#/components/parameters/organizationToken'
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [payment_method_id, amount]
+              properties:
+                payment_method_id:
+                  type: integer
+                amount:
+                  type: number
+                  exclusiveMinimum: 0
+                external_reference:
+                  type: string
+                  maxLength: 150
+                payer_name:
+                  type: string
+                  maxLength: 150
+                payer_phone:
+                  type: string
+                  maxLength: 30
+                proof:
+                  type: string
+                  format: binary
+                notes:
+                  type: string
+                  maxLength: 5000
+      responses:
+        '201':
+          description: Payment recorded with status pending.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '401':
+          description: Authentication required.
+        '403':
+          description: Super-admin access required.
+        '404':
+          description: Organization, invoice or payment method not found.
+        '422':
+          description: Invalid payment data or amount exceeds the outstanding balance.
+  /super-admin/organizations/{organizationToken}/invoices/{invoiceId}/payments/{paymentId}/verify:
+    patch:
+      operationId: verifyInvoicePayment
+      summary: Confirm a recorded payment
+      description: When verified payments settle the invoice, its status becomes paid and an email is sent to the organization.
+      parameters:
+        - $ref: '#/components/parameters/organizationToken'
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Payment verified and invoice balance recalculated.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, became_paid]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Invoice'
+                  became_paid:
+                    type: boolean
+        '401':
+          description: Authentication required.
+        '403':
+          description: Super-admin access required.
+        '404':
+          description: Organization, invoice or payment was not found.
+        '422':
+          description: Payment is already processed or would exceed the invoice total.
+  /super-admin/organizations/{organizationToken}/invoices/{invoiceId}/payments/{paymentId}/proof:
+    get:
+      operationId: downloadInvoicePaymentProof
+      summary: Download a payment proof
+      parameters:
+        - $ref: '#/components/parameters/organizationToken'
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Private payment proof file.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Authentication required.
+        '403':
+          description: Super-admin access required.
+        '404':
+          description: Organization, invoice, payment or proof was not found.
+  /super-admin/organizations/{organizationToken}/invoices/{invoiceId}/payments/{paymentId}/reject:
+    patch:
+      operationId: rejectInvoicePayment
+      summary: Reject a pending payment record
+      parameters:
+        - $ref: '#/components/parameters/organizationToken'
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rejection_reason]
+              properties:
+                rejection_reason:
+                  type: string
+                  maxLength: 2000
+      responses:
+        '200':
+          description: Payment rejected and released from the outstanding-balance reservation.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Super-admin access required.
+        '404':
+          description: Organization, invoice or payment was not found.
+        '422':
+          description: Rejection reason is missing or payment is already processed.
+components:
+  securitySchemes:
+    webSession:
+      type: apiKey
+      in: cookie
+      name: laravel_session
+      description: Authenticated Laravel web session; mutating requests also require X-CSRF-TOKEN.
+  parameters:
+    organizationToken:
+      name: organizationToken
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    OfferResponse:
+      type: object
+      required: [data, invoice]
+      properties:
+        data:
+          type: object
+          description: Saved subscription.
+        invoice:
+          oneOf:
+            - $ref: '#/components/schemas/Invoice'
+            - type: 'null'
+    InvoiceResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Invoice'
+    PaymentResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Payment'
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: integer
+        subscription_id:
+          type: integer
+        invoice_number:
+          type: [string, 'null']
+        invoice_type:
+          type: string
+        billing_name:
+          type: string
+        billing_address:
+          type: [string, 'null']
+        billing_email:
+          type: [string, 'null']
+        billing_phone:
+          type: [string, 'null']
+        billing_nif:
+          type: [string, 'null']
+        billing_stat:
+          type: [string, 'null']
+        billing_rcs:
+          type: [string, 'null']
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        subtotal:
+          type: string
+        discount_amount:
+          type: string
+        tax_amount:
+          type: string
+        total_amount:
+          type: string
+        paid_amount:
+          type: string
+        remaining_amount:
+          type: string
+        status:
+          type: string
+          enum: [draft, issued, partially_paid, paid, overdue, cancelled]
+        period_start:
+          type: [string, 'null']
+          format: date-time
+        period_end:
+          type: [string, 'null']
+          format: date-time
+        issued_at:
+          type: [string, 'null']
+          format: date-time
+        due_at:
+          type: [string, 'null']
+          format: date-time
+        paid_at:
+          type: [string, 'null']
+          format: date-time
+        subscription_reference:
+          type: [string, 'null']
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              item_type:
+                type: string
+              code:
+                type: [string, 'null']
+              name:
+                type: string
+              description:
+                type: [string, 'null']
+              quantity:
+                type: integer
+              unit_price:
+                type: string
+              total_amount:
+                type: string
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+        reference:
+          type: string
+        external_reference:
+          type: [string, 'null']
+        payment_method_name:
+          type: string
+        amount:
+          type: string
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [pending, processing, verified, rejected, failed, cancelled]
+        payer_name:
+          type: [string, 'null']
+        payer_phone:
+          type: [string, 'null']
+        paid_at:
+          type: [string, 'null']
+          format: date-time
+        verified_at:
+          type: [string, 'null']
+          format: date-time
+        proof_url:
+          type: [string, 'null']
+          format: uri-reference

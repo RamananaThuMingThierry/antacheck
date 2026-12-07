@@ -7,6 +7,7 @@ use App\Http\Controllers\Web\OrganizationController;
 use App\Http\Controllers\Web\PaymentMethodController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\ServiceController;
+use App\Http\Controllers\Web\SiteController;
 use App\Http\Controllers\Web\SubscriptionController;
 use App\Http\Controllers\Web\SuperAdminSettingsController;
 use Illuminate\Http\Request;
@@ -24,6 +25,21 @@ Route::get('/super-admin', $superAdminPage)
     ->middleware(['auth:web', 'can:access-super-admin'])
     ->name('super-admin');
 
+Route::get('/admin', $superAdminPage)
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->name('organization-admin');
+
+Route::prefix('admin/sites')
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->name('organization-admin.sites.')
+    ->controller(SiteController::class)
+    ->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{siteId}', 'update')->whereNumber('siteId')->name('update');
+        Route::delete('/{siteId}', 'destroy')->whereNumber('siteId')->name('destroy');
+    });
+
 Route::get('/super-admin/audit-logs/data', [AuditLogController::class, 'index'])
     ->middleware(['auth:web', 'can:access-super-admin'])
     ->name('super-admin.audit-logs.index');
@@ -36,7 +52,18 @@ Route::prefix('super-admin/organizations')
         Route::get('/', $superAdminPage)->name('page');
         Route::get('/data', 'index')->name('index');
         Route::get('/create', 'form')->name('create');
-        Route::get('/{organization}/manage', 'form')->whereNumber('organization')->name('manage');
+        Route::get('/{organizationToken}/manage', 'manage')->name('manage');
+        Route::get('/{organizationToken}/administrators', 'administrators')->name('administrators.index');
+        Route::post('/{organizationToken}/administrators', 'storeAdministrator')->name('administrators.store');
+        Route::get('/{organizationToken}/subscription-history', 'subscriptionHistory')->name('subscriptions.history');
+        Route::get('/{organizationToken}/invoices', 'invoices')->name('invoices.index');
+        Route::post('/{organizationToken}/invoices/{invoiceId}/payments', 'storeInvoicePayment')->whereNumber('invoiceId')->name('invoices.payments.store');
+        Route::patch('/{organizationToken}/invoices/{invoiceId}/payments/{paymentId}/verify', 'verifyInvoicePayment')->whereNumber(['invoiceId', 'paymentId'])->name('invoices.payments.verify');
+        Route::patch('/{organizationToken}/invoices/{invoiceId}/payments/{paymentId}/reject', 'rejectInvoicePayment')->whereNumber(['invoiceId', 'paymentId'])->name('invoices.payments.reject');
+        Route::get('/{organizationToken}/invoices/{invoiceId}/payments/{paymentId}/proof', 'downloadInvoicePaymentProof')->whereNumber(['invoiceId', 'paymentId'])->name('invoices.payments.proof');
+        Route::post('/{organizationToken}/subscriptions/{subscriptionId}/invoice', 'generateInvoice')->whereNumber('subscriptionId')->name('invoices.generate');
+        Route::get('/{organizationToken}/offer', 'offer')->name('offer');
+        Route::put('/{organizationToken}/offer', 'updateOffer')->name('offer.update');
         Route::get('/{organization}/edit', 'form')->whereNumber('organization')->name('edit');
         Route::post('/', 'store')->name('store');
         Route::patch('/{organization}', 'update')->whereNumber('organization')->name('update');

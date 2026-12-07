@@ -20,6 +20,10 @@ class AuthController extends Controller
             return to_route('super-admin');
         }
 
+        if (Gate::allows('access-organization-admin')) {
+            return to_route('organization-admin');
+        }
+
         return view('app');
     }
 
@@ -30,10 +34,12 @@ class AuthController extends Controller
         $auditLogs->recordEvent('AUTH_LOGIN', $request->user(), metadata: ['guard' => 'web']);
 
         if ($request->expectsJson()) {
-            return response()->json(['redirect' => route('super-admin', absolute: false)]);
+            $destination = $request->user()->canAccessSuperAdmin() ? 'super-admin' : 'organization-admin';
+
+            return response()->json(['redirect' => route($destination, absolute: false)]);
         }
 
-        return to_route('super-admin');
+        return to_route($request->user()->canAccessSuperAdmin() ? 'super-admin' : 'organization-admin');
     }
 
     public function destroy(Request $request, AuditLogService $auditLogs): RedirectResponse

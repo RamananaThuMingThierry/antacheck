@@ -207,7 +207,7 @@ export function OrganizationsPage() {
                                                             </>
                                                         ) : (
                                                             <>
-                                                                <Link className="inline-flex items-center rounded-md border border-[#e2e8e4] px-2 py-1 text-xs font-semibold text-[#176843] hover:bg-[#f6f8f6]" to={`${organization.id}/manage`}>{t("manageOrganization")}</Link>
+                                                                <Link className="inline-flex items-center rounded-md border border-[#e2e8e4] px-2 py-1 text-xs font-semibold text-[#176843] hover:bg-[#f6f8f6]" to={organization.manage_url}>{t("manageOrganization")}</Link>
                                                                 <Link className="inline-flex items-center rounded-md border border-[#e2e8e4] px-2 py-1 text-xs font-semibold text-[#176843] hover:bg-[#f6f8f6]" to={`${organization.id}/edit`}>{t("edit")}</Link>
                                                                 <button type="button" onClick={() => openAction("archive", organization)}>{t("delete")}</button>
                                                             </>

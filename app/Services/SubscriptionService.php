@@ -30,4 +30,9 @@ class SubscriptionService
     }
 
     public function delete(int $id): void { $this->subscriptions->delete(Subscription::query()->findOrFail($id)); }
+
+    public function activateAfterPayment(int $id, \DateTimeInterface $paidAt, \DateTimeInterface $periodEnd): Subscription
+    {
+        return $this->subscriptions->activateAfterPayment(Subscription::query()->findOrFail($id), $paidAt, $periodEnd);
+    }
 }

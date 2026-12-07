@@ -6,6 +6,7 @@ use App\Contracts\SubscriptionInterface;
 use App\Enums\SubscriptionItemType;
 use App\Enums\SubscriptionStatus;
 use App\Models\OrganizationModule;
+use App\Models\Module;
 use App\Models\Plan;
 use App\Models\PlanPrice;
 use App\Models\Subscription;
@@ -28,7 +29,7 @@ class SubscriptionRepository implements SubscriptionInterface
     {
         return DB::transaction(function () use ($data): Subscription {
             $subscription = Subscription::query()->create($this->subscriptionAttributes($data));
-            $this->replaceItems($subscription, $data['created_by'], $data['updated_by']);
+            $this->replaceItems($subscription, $data['created_by'], $data['updated_by'], $data['items'] ?? []);
             $this->syncOrganizationModules($subscription);
 
             return $this->fresh($subscription);
@@ -38,9 +39,15 @@ class SubscriptionRepository implements SubscriptionInterface
     public function update(Subscription $subscription, array $data): Subscription
     {
         return DB::transaction(function () use ($subscription, $data): Subscription {
+            $data['items'] ??= $subscription->items()->where('item_type', SubscriptionItemType::ADDON->value)->where('is_active', true)->get()->map(fn (SubscriptionItem $item): array => [
+                'module_id' => $item->module_id,
+                'unit_price' => $item->unit_price,
+                'quantity' => $item->quantity,
+                'service_ids' => $item->configuration['service_ids'] ?? [],
+            ])->all();
             $previousOrganizationId = $subscription->organization_id;
             $subscription->update($this->subscriptionAttributes($data, $subscription));
-            $this->replaceItems($subscription, $subscription->created_by, $data['updated_by']);
+            $this->replaceItems($subscription, $subscription->created_by, $data['updated_by'], $data['items']);
             if ($previousOrganizationId !== (int) $subscription->organization_id) {
                 $this->syncOrganizationModulesForOrganization($previousOrganizationId);
             }
@@ -59,13 +66,31 @@ class SubscriptionRepository implements SubscriptionInterface
         });
     }
 
+    public function activateAfterPayment(Subscription $subscription, \DateTimeInterface $paidAt, \DateTimeInterface $periodEnd): Subscription
+    {
+        return DB::transaction(function () use ($subscription, $paidAt, $periodEnd): Subscription {
+            $subscription->update([
+                'status' => 'active',
+                'started_at' => $subscription->started_at ?? $paidAt,
+                'current_period_start' => $paidAt,
+                'current_period_end' => $periodEnd,
+                'next_billing_at' => $periodEnd,
+            ]);
+            $this->syncOrganizationModules($subscription);
+
+            return $this->fresh($subscription);
+        });
+    }
+
     private function subscriptionAttributes(array $data, ?Subscription $current = null): array
     {
         $plan = Plan::query()->with('modules')->findOrFail($data['plan_id']);
         $price = ! empty($data['plan_price_id'])
             ? PlanPrice::query()->where('plan_id', $plan->id)->findOrFail($data['plan_price_id'])
             : null;
-        $subtotal = $price ? (float) $price->amount : 0.0;
+        $planSubtotal = $price ? (float) $price->amount : 0.0;
+        $addonSubtotal = collect($data['items'] ?? [])->sum(fn (array $item): float => (float) ($item['unit_price'] ?? 0) * (int) ($item['quantity'] ?? 1));
+        $subtotal = $planSubtotal + $addonSubtotal;
         $discount = (float) ($data['discount_amount'] ?? 0);
         $billingCycle = $price?->billing_cycle ?? ($data['billing_cycle'] ?? 'monthly');
 
@@ -91,11 +116,20 @@ class SubscriptionRepository implements SubscriptionInterface
         return $attributes;
     }
 
-    private function replaceItems(Subscription $subscription, ?int $createdBy, ?int $updatedBy): void
+    private function replaceItems(Subscription $subscription, ?int $createdBy, ?int $updatedBy, array $addons = []): void
     {
-        $subscription->items()->get()->each->delete();
+        foreach ($subscription->items()->get() as $existingItem) {
+            $isReferencedByInvoice = DB::table('invoice_items')->where('subscription_item_id', $existingItem->id)->exists();
+            if ($isReferencedByInvoice) {
+                $existingItem->update(['is_active' => false, 'ended_at' => now(), 'updated_by' => $updatedBy]);
+            } else {
+                $existingItem->delete();
+            }
+        }
         $plan = Plan::query()->with('modules')->findOrFail($subscription->plan_id);
         $now = $subscription->started_at ?? now();
+        $addonTotal = collect($addons)->sum(fn (array $addon): float => (float) ($addon['unit_price'] ?? 0) * (int) ($addon['quantity'] ?? 1));
+        $planAmount = max(0, (float) $subscription->subtotal - $addonTotal);
 
         SubscriptionItem::query()->create([
             'subscription_id' => $subscription->id,
@@ -104,8 +138,8 @@ class SubscriptionRepository implements SubscriptionInterface
             'name' => $plan->name,
             'description' => $plan->description,
             'quantity' => 1,
-            'unit_price' => $subscription->subtotal,
-            'total_amount' => $subscription->subtotal,
+            'unit_price' => $planAmount,
+            'total_amount' => $planAmount,
             'is_included' => false,
             'is_active' => true,
             'started_at' => $now,
@@ -132,6 +166,28 @@ class SubscriptionRepository implements SubscriptionInterface
                 'updated_by' => $updatedBy,
             ]);
         }
+
+        foreach ($addons as $addon) {
+            $module = Module::query()->findOrFail($addon['module_id']);
+            $quantity = (int) ($addon['quantity'] ?? 1);
+            SubscriptionItem::query()->create([
+                'subscription_id' => $subscription->id,
+                'module_id' => $module->id,
+                'item_type' => SubscriptionItemType::ADDON->value,
+                'code' => $module->code,
+                'name' => $module->name,
+                'description' => $module->description,
+                'quantity' => $quantity,
+                'unit_price' => $addon['unit_price'],
+                'total_amount' => (float) $addon['unit_price'] * $quantity,
+                'is_included' => false,
+                'is_active' => true,
+                'configuration' => ['service_ids' => $addon['service_ids'] ?? []],
+                'started_at' => $now,
+                'created_by' => $createdBy,
+                'updated_by' => $updatedBy,
+            ]);
+        }
     }
 
     private function syncOrganizationModules(Subscription $subscription): void
@@ -144,7 +200,7 @@ class SubscriptionRepository implements SubscriptionInterface
         $runningStatuses = [SubscriptionStatus::TRIAL->value, SubscriptionStatus::ACTIVE->value, SubscriptionStatus::PAST_DUE->value];
         $requiredModuleIds = SubscriptionItem::query()
             ->whereHas('subscription', fn ($query) => $query->where('organization_id', $organizationId)->whereIn('status', $runningStatuses))
-            ->where('item_type', SubscriptionItemType::MODULE->value)
+            ->whereIn('item_type', [SubscriptionItemType::MODULE->value, SubscriptionItemType::ADDON->value])
             ->where('is_active', true)
             ->pluck('module_id')
             ->filter()
@@ -170,6 +226,37 @@ class SubscriptionRepository implements SubscriptionInterface
                 'activated_at' => now(),
             ]);
         }
+
+        $serviceItems = SubscriptionItem::query()
+            ->whereHas('subscription', fn ($query) => $query->where('organization_id', $organizationId)->whereIn('status', $runningStatuses))
+            ->whereIn('item_type', [SubscriptionItemType::MODULE->value, SubscriptionItemType::ADDON->value])
+            ->where('is_active', true)
+            ->get(['module_id', 'configuration']);
+        $serviceIdsByModule = [];
+        foreach ($serviceItems as $item) {
+            foreach ($item->configuration['service_ids'] ?? [] as $serviceId) {
+                $serviceIdsByModule[(int) $item->module_id][] = (int) $serviceId;
+            }
+        }
+        $selectedServiceIds = collect($serviceIdsByModule)->flatten()->unique()->values()->all();
+        $validServices = DB::table('services')->whereIn('id', $selectedServiceIds)->where('is_active', true)->get(['id', 'module_id']);
+        $requiredServiceIds = [];
+        foreach ($validServices as $service) {
+            if (in_array((int) $service->id, $serviceIdsByModule[(int) $service->module_id] ?? [], true)) {
+                $requiredServiceIds[] = (int) $service->id;
+            }
+        }
+
+        $existingServices = DB::table('organization_services')->where('organization_id', $organizationId)->get()->keyBy('service_id');
+        $now = now();
+        foreach ($requiredServiceIds as $serviceId) {
+            $existingService = $existingServices->get($serviceId);
+            DB::table('organization_services')->updateOrInsert(
+                ['organization_id' => $organizationId, 'service_id' => $serviceId],
+                ['is_enabled' => true, 'activated_at' => $existingService?->is_enabled ? $existingService->activated_at : $now, 'expires_at' => null, 'disabled_at' => null, 'disabled_reason' => null, 'disabled_by' => null, 'updated_at' => $now, 'created_at' => $existingService?->created_at ?? $now],
+            );
+        }
+        DB::table('organization_services')->where('organization_id', $organizationId)->where('is_enabled', true)->whereNotIn('service_id', $requiredServiceIds ?: [0])->update(['is_enabled' => false, 'disabled_at' => $now, 'disabled_reason' => 'Subscription no longer enables this service', 'updated_at' => $now]);
     }
 
     private function fresh(Subscription $subscription): Subscription

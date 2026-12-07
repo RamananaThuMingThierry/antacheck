@@ -15,4 +15,6 @@ interface SubscriptionInterface
     public function update(Subscription $subscription, array $data): Subscription;
 
     public function delete(Subscription $subscription): void;
+
+    public function activateAfterPayment(Subscription $subscription, \DateTimeInterface $paidAt, \DateTimeInterface $periodEnd): Subscription;
 }

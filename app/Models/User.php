@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use Spatie\Permission\PermissionRegistrar;
@@ -66,6 +67,48 @@ class User extends Authenticatable
                 ->exists();
         } finally {
             $permissions->setPermissionsTeamId($previousTeamId);
+        }
+    }
+
+    public function canAccessOrganizationAdmin(): bool
+    {
+        return $this->organizationAdminOrganization() !== null;
+    }
+
+    public function organizationAdminOrganization(): ?Organization
+    {
+        if ($this->status !== UserStatus::ACTIVE) {
+            return null;
+        }
+
+        $organizationIds = DB::table('organization_users')
+            ->join('organizations', 'organizations.id', '=', 'organization_users.organization_id')
+            ->where('organization_users.user_id', $this->getKey())
+            ->where('organization_users.status', 'ACTIVE')
+            ->where('organizations.type', 'CUSTOMER')
+            ->where('organizations.status', 'ACTIVE')
+            ->whereNull('organizations.deleted_at')
+            ->orderByDesc('organization_users.is_default')
+            ->orderBy('organization_users.organization_id')
+            ->pluck('organization_users.organization_id');
+
+        $registrar = app(PermissionRegistrar::class);
+        $previousTeamId = $registrar->getPermissionsTeamId();
+
+        try {
+            foreach ($organizationIds as $organizationId) {
+                $registrar->setPermissionsTeamId($organizationId);
+                $this->unsetRelation('roles')->unsetRelation('permissions');
+
+                if ($this->hasRole(RoleCode::ADMIN->value)) {
+                    return Organization::query()->find($organizationId);
+                }
+            }
+
+            return null;
+        } finally {
+            $registrar->setPermissionsTeamId($previousTeamId);
+            $this->unsetRelation('roles')->unsetRelation('permissions');
         }
     }
 

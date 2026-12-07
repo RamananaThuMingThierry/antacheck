@@ -29,7 +29,8 @@ class LoginRequest extends FormRequest
 
         $authenticated = Auth::guard('web')->attemptWhen(
             $this->validated(),
-            fn (User $user): bool => Gate::forUser($user)->allows('access-super-admin'),
+            fn (User $user): bool => Gate::forUser($user)->allows('access-super-admin')
+                || Gate::forUser($user)->allows('access-organization-admin'),
         );
 
         if (! $authenticated) {
