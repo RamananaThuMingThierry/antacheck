@@ -89,6 +89,7 @@ class SiteController extends Controller
         DB::transaction(function () use ($organization, $siteId): void {
             Organization::query()->lockForUpdate()->findOrFail($organization->id);
             $site = $organization->sites()->lockForUpdate()->findOrFail($siteId);
+            abort_if($site->departments()->exists(), 409, 'Archive or move this site’s departments before archiving the site.');
             $replacement = $site->is_main
                 ? $organization->sites()->where('id', '!=', $site->id)->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")->orderBy('name')->first()
                 : null;

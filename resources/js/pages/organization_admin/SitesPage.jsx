@@ -95,7 +95,7 @@ export function SitesPage() {
             setNotice(t("siteDeleted"));
             await loadData();
         } catch (error) {
-            setActionError(error.message === "Request failed" ? t("siteDeleteError") : error.message);
+            setActionError(error.message === "Request failed" ? t("siteDeleteError") : error.message === "Archive or move this site’s departments before archiving the site." ? t("siteHasDepartmentsError") : error.message);
         } finally {
             setSaving(false);
         }

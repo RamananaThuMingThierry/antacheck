@@ -97,6 +97,8 @@ paths:
           description: Active organization-admin membership required.
         '404':
           description: Site not found in the authenticated organization.
+        '409':
+          description: Site still has departments and cannot be archived.
         '419':
           description: CSRF token missing or expired.
         '422':

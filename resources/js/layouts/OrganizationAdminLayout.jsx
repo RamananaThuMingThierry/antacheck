@@ -2,11 +2,15 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../hooks/useLanguage";
 import { SitesPage } from "../pages/organization_admin/SitesPage";
+import { DepartmentsPage } from "../pages/organization_admin/DepartmentsPage";
+import { PositionsPage } from "../pages/organization_admin/PositionsPage";
+import { EmployeesPage } from "../pages/organization_admin/EmployeesPage";
 
 const navigation = [
     { id: "dashboard", icon: "dashboard" },
     { id: "sites", icon: "sites" },
     { id: "departments", icon: "departments" },
+    { id: "positions", icon: "positions" },
     { id: "employees", icon: "employees" },
     { id: "organizationAttendance", icon: "attendance" },
     { id: "leaveRequests", icon: "leaveRequests" },
@@ -20,6 +24,7 @@ function NavigationIcon({ name }) {
         dashboard: <><rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="5" rx="1.5" /><rect x="13" y="10" width="8" height="11" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" /></>,
         sites: <><path d="M3 21h18M5 21V6l7-3 7 3v15M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4" /></>,
         departments: <><rect x="3" y="4" width="7" height="6" rx="1" /><rect x="14" y="4" width="7" height="6" rx="1" /><rect x="8.5" y="15" width="7" height="6" rx="1" /><path d="M6.5 10v2h11v-2M12 12v3" /></>,
+        positions: <><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" /></>,
         employees: <><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.6V20" /></>,
         attendance: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
         leaveRequests: <><rect x="4" y="4" width="16" height="17" rx="2" /><path d="M8 2v4M16 2v4M4 9h16M8 13h3M8 17h6" /></>,
@@ -121,8 +126,8 @@ export function OrganizationAdminLayout() {
                         <span className="admin-topbar-user">{user}</span>
                     </div>
                 </header>
-                <main className="admin-content">
-                    {activeSection === "sites" ? <SitesPage /> : activeSection === "dashboard" ? (
+                <main className="admin-content admin-content-wide">
+                    {activeSection === "sites" ? <SitesPage /> : activeSection === "departments" ? <DepartmentsPage /> : activeSection === "positions" ? <PositionsPage /> : activeSection === "employees" ? <EmployeesPage /> : activeSection === "dashboard" ? (
                         <>
                             <div className="admin-page-heading"><div><p className="admin-eyebrow">{t("overview")}</p><h1>{t("dashboard")}</h1><p>{t("welcome")}, {user}. {t("organizationDashboardIntro")}</p></div></div>
                             <section className="admin-welcome-card" aria-label={t("organizationDashboard")}>

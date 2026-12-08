@@ -1,0 +1,196 @@
+openapi: 3.1.0
+info:
+  title: AntaCheck organization positions
+  version: 1.0.0
+  description: CRUD for positions scoped to the authenticated organization admin, site, and department.
+servers:
+  - url: /
+security:
+  - webSession: []
+paths:
+  /admin/positions:
+    get:
+      operationId: listOrganizationPositions
+      summary: List positions with sites and departments for the authenticated organization
+      responses:
+        '200':
+          description: Positions ordered by site, department, sort order, and name.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, sites, departments]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Position'
+                  sites:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Choice'
+                  departments:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/Choice'
+                        - type: object
+                          required: [site_id]
+                          properties:
+                            site_id:
+                              type: integer
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+    post:
+      operationId: createOrganizationPosition
+      summary: Create a position in a department belonging to the authenticated organization
+      parameters:
+        - $ref: '#/components/parameters/csrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PositionInput'
+      responses:
+        '201':
+          description: Position created.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+        '419':
+          description: CSRF token missing or expired.
+        '422':
+          description: Invalid site, department, level, or duplicate department code.
+  /admin/positions/{positionId}:
+    parameters:
+      - name: positionId
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    put:
+      operationId: updateOrganizationPosition
+      summary: Update a position in the authenticated organization
+      parameters:
+        - $ref: '#/components/parameters/csrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PositionInput'
+      responses:
+        '200':
+          description: Position updated.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+        '404':
+          description: Position not found in the authenticated organization.
+        '409':
+          description: Position is assigned to employees and cannot be moved or archived.
+        '419':
+          description: CSRF token missing or expired.
+        '422':
+          description: Invalid site, department, level, status, or duplicate department code.
+    delete:
+      operationId: archiveOrganizationPosition
+      summary: Archive a position not assigned to employees
+      parameters:
+        - $ref: '#/components/parameters/csrfToken'
+      responses:
+        '200':
+          description: Position archived.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+        '404':
+          description: Position not found in the authenticated organization.
+        '409':
+          description: Position is assigned to employees.
+        '419':
+          description: CSRF token missing or expired.
+components:
+  securitySchemes:
+    webSession:
+      type: apiKey
+      in: cookie
+      name: laravel_session
+  parameters:
+    csrfToken:
+      name: X-CSRF-TOKEN
+      in: header
+      required: true
+      schema:
+        type: string
+  schemas:
+    Choice:
+      type: object
+      required: [id, code, name]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+    PositionInput:
+      type: object
+      required: [site_id, department_id, code, name, is_managerial, status, sort_order]
+      properties:
+        site_id:
+          type: integer
+        department_id:
+          type: integer
+        code:
+          type: string
+          maxLength: 50
+          pattern: '^[A-Za-z0-9_-]+$'
+        name:
+          type: string
+          maxLength: 150
+        description:
+          type: [string, 'null']
+        responsibilities:
+          type: [string, 'null']
+        requirements:
+          type: [string, 'null']
+        level:
+          type: [string, 'null']
+          enum: [executive, director, manager, supervisor, senior, intermediate, junior, operational, intern, null]
+        is_managerial:
+          type: boolean
+        status:
+          type: string
+          enum: [active, inactive]
+        sort_order:
+          type: integer
+          minimum: 0
+          maximum: 10000
+    Position:
+      allOf:
+        - $ref: '#/components/schemas/PositionInput'
+        - type: object
+          required: [id, organization_id, site, department, created_at, updated_at]
+          properties:
+            id:
+              type: integer
+            organization_id:
+              type: integer
+            site:
+              $ref: '#/components/schemas/Choice'
+            department:
+              $ref: '#/components/schemas/Choice'
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time

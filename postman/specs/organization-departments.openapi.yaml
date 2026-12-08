@@ -1,0 +1,203 @@
+openapi: 3.1.0
+info:
+  title: AntaCheck organization departments
+  version: 1.0.0
+  description: CRUD for departments scoped to the authenticated user's active organization-admin membership and a site within that organization.
+servers:
+  - url: /
+security:
+  - webSession: []
+paths:
+  /admin/departments:
+    get:
+      operationId: listOrganizationDepartments
+      summary: List departments and available sites for the authenticated organization
+      responses:
+        '200':
+          description: Departments ordered by site, sort order, and name.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, sites]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Department'
+                  sites:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, code, name]
+                      properties:
+                        id:
+                          type: integer
+                        code:
+                          type: string
+                        name:
+                          type: string
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+    post:
+      operationId: createOrganizationDepartment
+      summary: Create a department in a site belonging to the authenticated organization
+      parameters:
+        - $ref: '#/components/parameters/csrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartmentInput'
+      responses:
+        '201':
+          description: Department created.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Department'
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+        '419':
+          description: CSRF token missing or expired.
+        '422':
+          description: Invalid department, site, parent or duplicate site code.
+  /admin/departments/{departmentId}:
+    parameters:
+      - name: departmentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    put:
+      operationId: updateOrganizationDepartment
+      summary: Update a department in the authenticated organization
+      parameters:
+        - $ref: '#/components/parameters/csrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartmentInput'
+      responses:
+        '200':
+          description: Department updated.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+        '404':
+          description: Department not found in the authenticated organization.
+        '409':
+          description: Department with children or positions cannot be moved to another site or archived.
+        '419':
+          description: CSRF token missing or expired.
+        '422':
+          description: Invalid department, site, parent, hierarchy or duplicate site code.
+    delete:
+      operationId: archiveOrganizationDepartment
+      summary: Archive a department with no active child departments
+      parameters:
+        - $ref: '#/components/parameters/csrfToken'
+      responses:
+        '200':
+          description: Department archived.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+        '404':
+          description: Department not found in the authenticated organization.
+        '409':
+          description: Department still has active child departments or positions.
+        '419':
+          description: CSRF token missing or expired.
+components:
+  securitySchemes:
+    webSession:
+      type: apiKey
+      in: cookie
+      name: laravel_session
+  parameters:
+    csrfToken:
+      name: X-CSRF-TOKEN
+      in: header
+      required: true
+      schema:
+        type: string
+  schemas:
+    DepartmentInput:
+      type: object
+      required: [site_id, code, name, status, sort_order]
+      properties:
+        site_id:
+          type: integer
+        parent_id:
+          type: [integer, 'null']
+        code:
+          type: string
+          maxLength: 50
+          pattern: '^[A-Za-z0-9_-]+$'
+        name:
+          type: string
+          maxLength: 150
+        description:
+          type: [string, 'null']
+        email:
+          type: [string, 'null']
+          format: email
+        phone:
+          type: [string, 'null']
+          maxLength: 30
+        status:
+          type: string
+          enum: [active, inactive, suspended, archived]
+        sort_order:
+          type: integer
+          minimum: 0
+          maximum: 10000
+    Department:
+      allOf:
+        - $ref: '#/components/schemas/DepartmentInput'
+        - type: object
+          required: [id, organization_id, site, parent, created_at, updated_at]
+          properties:
+            id:
+              type: integer
+            organization_id:
+              type: integer
+            site:
+              type: object
+              properties:
+                id:
+                  type: integer
+                code:
+                  type: string
+                name:
+                  type: string
+            parent:
+              type: [object, 'null']
+              properties:
+                id:
+                  type: integer
+                code:
+                  type: string
+                name:
+                  type: string
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time

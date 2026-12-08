@@ -2,10 +2,14 @@
 
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\CopyEmployeeFromAdelyaController;
+use App\Http\Controllers\Web\DepartmentController;
+use App\Http\Controllers\Web\EmployeeController;
 use App\Http\Controllers\Web\ModuleController;
 use App\Http\Controllers\Web\OrganizationController;
 use App\Http\Controllers\Web\PaymentMethodController;
 use App\Http\Controllers\Web\PlanController;
+use App\Http\Controllers\Web\PositionController;
 use App\Http\Controllers\Web\ServiceController;
 use App\Http\Controllers\Web\SiteController;
 use App\Http\Controllers\Web\SubscriptionController;
@@ -38,6 +42,42 @@ Route::prefix('admin/sites')
         Route::post('/', 'store')->name('store');
         Route::put('/{siteId}', 'update')->whereNumber('siteId')->name('update');
         Route::delete('/{siteId}', 'destroy')->whereNumber('siteId')->name('destroy');
+    });
+
+Route::prefix('admin/departments')
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->name('organization-admin.departments.')
+    ->controller(DepartmentController::class)
+    ->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{departmentId}', 'update')->whereNumber('departmentId')->name('update');
+        Route::delete('/{departmentId}', 'destroy')->whereNumber('departmentId')->name('destroy');
+    });
+
+Route::prefix('admin/positions')
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->name('organization-admin.positions.')
+    ->controller(PositionController::class)
+    ->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{positionId}', 'update')->whereNumber('positionId')->name('update');
+        Route::delete('/{positionId}', 'destroy')->whereNumber('positionId')->name('destroy');
+    });
+
+Route::prefix('admin/employees')
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->name('organization-admin.employees.')
+    ->controller(EmployeeController::class)
+    ->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/copy-from-adelya', CopyEmployeeFromAdelyaController::class)
+            ->middleware('throttle:adelya-copy')
+            ->name('copy-from-adelya');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{employeeId}', 'update')->whereNumber('employeeId')->name('update');
+        Route::delete('/{employeeId}', 'destroy')->whereNumber('employeeId')->name('destroy');
     });
 
 Route::get('/super-admin/audit-logs/data', [AuditLogController::class, 'index'])

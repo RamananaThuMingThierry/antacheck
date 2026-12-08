@@ -1,0 +1,369 @@
+openapi: 3.1.0
+info:
+  title: AntaCheck organization employees
+  version: 1.0.0
+  description: Employee CRUD scoped to the authenticated organization administrator and its sites, departments, positions, and managers.
+servers:
+  - url: /
+security:
+  - webSession: []
+paths:
+  /admin/employees:
+    get:
+      operationId: listOrganizationEmployees
+      summary: List employees and organization choices for the authenticated organization
+      responses:
+        '200':
+          description: Employees ordered by last and first name.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, sites, departments, positions, managers]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Employee'
+                  sites:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Choice'
+                  departments:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/Choice'
+                        - type: object
+                          required: [site_id]
+                          properties:
+                            site_id:
+                              type: integer
+                  positions:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/Choice'
+                        - type: object
+                          required: [site_id, department_id]
+                          properties:
+                            site_id:
+                              type: integer
+                            department_id:
+                              type: integer
+                  managers:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, cardnumber, first_name, last_name]
+                      properties:
+                        id:
+                          type: integer
+                        cardnumber:
+                          type: string
+                        first_name:
+                          type: string
+                        last_name:
+                          type: string
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+    post:
+      operationId: createOrganizationEmployee
+      summary: Create an employee in the authenticated organization
+      parameters:
+        - $ref: '#/components/parameters/csrfToken'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmployeeMultipartInput'
+      responses:
+        '201':
+          description: Employee created.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+        '409':
+          description: The active subscription's employee limit has been reached.
+        '419':
+          description: CSRF token missing or expired.
+        '422':
+          description: Invalid employee details, management hierarchy or organizational assignment.
+  /admin/employees/copy-from-adelya:
+    post:
+      operationId: copyEmployeeFromAdelya
+      summary: Find an Adelya member by card number for a new employee form
+      description: Read-only lookup. It does not create or update an employee.
+      parameters:
+        - $ref: '#/components/parameters/csrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cardNumber]
+              properties:
+                cardNumber:
+                  type: string
+                  maxLength: 50
+                  pattern: '^[A-Za-z0-9_-]+$'
+            example:
+              cardNumber: '008599899'
+      responses:
+        '200':
+          description: Matching Adelya member data for form prefill.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, message, data]
+                properties:
+                  success:
+                    const: true
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AdelyaEmployeePrefill'
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+        '404':
+          description: No matching Adelya member.
+        '409':
+          description: Card number already exists in this organization.
+        '419':
+          description: CSRF token missing or expired.
+        '422':
+          description: Invalid card number.
+        '429':
+          description: Lookup rate limit exceeded.
+        '502':
+          description: Adelya returned an invalid response or the lookup failed.
+        '503':
+          description: Adelya is unavailable.
+  /admin/employees/{employeeId}:
+    parameters:
+      - name: employeeId
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    put:
+      operationId: updateOrganizationEmployee
+      summary: Update an employee in the authenticated organization
+      parameters:
+        - $ref: '#/components/parameters/csrfToken'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmployeeMultipartInput'
+      responses:
+        '200':
+          description: Employee updated.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+        '404':
+          description: Employee not found in the authenticated organization.
+        '419':
+          description: CSRF token missing or expired.
+        '422':
+          description: Invalid employee details, management hierarchy or organizational assignment.
+    delete:
+      operationId: archiveOrganizationEmployee
+      summary: Archive an employee in the authenticated organization
+      parameters:
+        - $ref: '#/components/parameters/csrfToken'
+      responses:
+        '200':
+          description: Employee archived.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Active organization-admin membership required.
+        '404':
+          description: Employee not found in the authenticated organization.
+        '419':
+          description: CSRF token missing or expired.
+components:
+  securitySchemes:
+    webSession:
+      type: apiKey
+      in: cookie
+      name: laravel_session
+  parameters:
+    csrfToken:
+      name: X-CSRF-TOKEN
+      in: header
+      required: true
+      schema:
+        type: string
+  schemas:
+    AdelyaEmployeePrefill:
+      type: object
+      additionalProperties: false
+      required: [cardNumber, name, firstname, email, mobile, gender, birth_date, address, cin, photo]
+      properties:
+        cardNumber:
+          type: string
+        name:
+          type: string
+        firstname:
+          type: string
+        email:
+          type: string
+        mobile:
+          type: string
+        gender:
+          type: [string, 'null']
+          enum: [Masculin, Féminin, null]
+        birth_date:
+          type: [string, 'null']
+          format: date
+        address:
+          type: string
+        cin:
+          type: string
+        photo:
+          type: [string, 'null']
+    Choice:
+      type: object
+      required: [id, code, name]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+    EmployeeInput:
+      type: object
+      required: [site_id, department_id, position_id, cardnumber, first_name, last_name, country, hired_at, status]
+      properties:
+        site_id:
+          type: integer
+        department_id:
+          type: integer
+        position_id:
+          type: integer
+        manager_id:
+          type: [integer, 'null']
+        cardnumber:
+          type: string
+          maxLength: 50
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        gender:
+          type: [string, 'null']
+          enum: [male, female, other, not_specified, null]
+        birth_date:
+          type: [string, 'null']
+          format: date
+        birth_place:
+          type: [string, 'null']
+          maxLength: 150
+        nationality:
+          type: [string, 'null']
+          minLength: 2
+          maxLength: 2
+        cin:
+          type: [string, 'null']
+          maxLength: 50
+        cin_issued_at:
+          type: [string, 'null']
+          format: date
+        cin_issued_place:
+          type: [string, 'null']
+          maxLength: 150
+        email:
+          type: [string, 'null']
+          format: email
+        personal_email:
+          type: [string, 'null']
+          format: email
+        phone:
+          type: [string, 'null']
+          maxLength: 30
+        secondary_phone:
+          type: [string, 'null']
+          maxLength: 30
+        address:
+          type: [string, 'null']
+        city:
+          type: [string, 'null']
+          maxLength: 100
+        region:
+          type: [string, 'null']
+          maxLength: 100
+        country:
+          type: string
+          minLength: 2
+          maxLength: 2
+        hired_at:
+          type: string
+          format: date
+        terminated_at:
+          type: [string, 'null']
+          format: date
+        termination_reason:
+          type: [string, 'null']
+        status:
+          type: string
+          enum: [pending, active, inactive, suspended, terminated]
+        notes:
+          type: [string, 'null']
+    EmployeeMultipartInput:
+      allOf:
+        - $ref: '#/components/schemas/EmployeeInput'
+        - type: object
+          properties:
+            photo:
+              type: string
+              format: binary
+              description: Optional JPEG, PNG or WebP image up to 5 MB.
+            remove_photo:
+              type: boolean
+              description: Set true on update to remove the current photo when no new photo is uploaded.
+    Employee:
+      allOf:
+        - $ref: '#/components/schemas/EmployeeInput'
+        - type: object
+          required: [id, organization_id, site, department, position, manager, photo_url, created_at, updated_at]
+          properties:
+            id:
+              type: integer
+            organization_id:
+              type: integer
+            site:
+              $ref: '#/components/schemas/Choice'
+            department:
+              $ref: '#/components/schemas/Choice'
+            position:
+              $ref: '#/components/schemas/Choice'
+            manager:
+              type: [object, 'null']
+            photo:
+              type: [string, 'null']
+            photo_url:
+              type: [string, 'null']
+              format: uri-reference
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
