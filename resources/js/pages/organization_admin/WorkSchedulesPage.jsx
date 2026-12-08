@@ -2,6 +2,18 @@ import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "../../hooks/useLanguage";
 
 const types = ["FIXED", "FLEXIBLE", "ROTATING"];
+const createDefaultDays = () => Array.from({ length: 7 }, (_, index) => ({
+    day_of_week: index + 1,
+    week_number: 1,
+    is_working_day: index < 5,
+    start_time: "",
+    end_time: "",
+    ends_next_day: false,
+    expected_work_minutes: 0,
+    flexible_start_from: "",
+    flexible_start_until: "",
+    breaks: [],
+}));
 const emptySchedule = () => ({
     attendance_policy_id: "",
     name: "",
@@ -12,6 +24,7 @@ const emptySchedule = () => ({
     weekly_work_minutes: "",
     is_default: false,
     is_active: true,
+    days: createDefaultDays(),
 });
 
 async function request(url, options = {}) {
@@ -29,7 +42,7 @@ async function request(url, options = {}) {
 }
 
 export function WorkSchedulesPage() {
-    const { t } = useLanguage();
+    const { language, t } = useLanguage();
     const [items, setItems] = useState([]);
     const [policies, setPolicies] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -78,7 +91,86 @@ export function WorkSchedulesPage() {
             weekly_work_minutes: schedule.weekly_work_minutes ?? "",
             is_default: Boolean(schedule.is_default),
             is_active: Boolean(schedule.is_active),
+            days: schedule.days?.length ? schedule.days.map((day) => ({
+                ...day,
+                breaks: (day.breaks ?? []).map((item) => ({
+                    ...item,
+                    start_time: item.start_time ?? "",
+                    end_time: item.end_time ?? "",
+                })),
+            })) : createDefaultDays(),
         } : emptySchedule());
+    }
+
+    function updateDay(dayIndex, updates) {
+        setForm((current) => ({
+            ...current,
+            days: current.days.map((day, index) => index === dayIndex ? { ...day, ...updates } : day),
+        }));
+    }
+
+    function updateBreak(dayIndex, breakIndex, updates) {
+        setForm((current) => ({
+            ...current,
+            days: current.days.map((day, index) => index !== dayIndex ? day : {
+                ...day,
+                breaks: day.breaks.map((item, index) => index === breakIndex ? { ...item, ...updates } : item),
+            }),
+        }));
+    }
+
+    function addBreak(dayIndex) {
+        setForm((current) => ({
+            ...current,
+            days: current.days.map((day, index) => index !== dayIndex ? day : {
+                ...day,
+                breaks: [...day.breaks, {
+                    name: language === "fr" ? "Pause" : "Break",
+                    type: "FLEXIBLE",
+                    start_time: "",
+                    end_time: "",
+                    ends_next_day: false,
+                    duration_minutes: 60,
+                    is_paid: false,
+                    is_mandatory: true,
+                    sort_order: day.breaks.length,
+                }],
+            }),
+        }));
+    }
+
+    function removeBreak(dayIndex, breakIndex) {
+        setForm((current) => ({
+            ...current,
+            days: current.days.map((day, index) => index !== dayIndex ? day : {
+                ...day,
+                breaks: day.breaks.filter((_, index) => index !== breakIndex),
+            }),
+        }));
+    }
+
+    function removeRotationWeek(weekNumber) {
+        setForm((current) => ({
+            ...current,
+            days: current.days.filter((day) => day.week_number !== weekNumber),
+        }));
+    }
+
+    function addRotationWeek() {
+        setForm((current) => {
+            const nextWeek = Math.max(...current.days.map((day) => day.week_number)) + 1;
+            const template = current.days.filter((day) => day.week_number === 1);
+            if (nextWeek > 52 || template.length !== 7 || current.days.length + 7 > 364) return current;
+
+            return {
+                ...current,
+                days: [...current.days, ...template.map((day) => ({
+                    ...day,
+                    week_number: nextWeek,
+                    breaks: day.breaks.map((item) => ({ ...item })),
+                }))],
+            };
+        });
     }
 
     async function save(event) {
@@ -162,10 +254,41 @@ export function WorkSchedulesPage() {
                 <form className="settings-editor-form work-schedule-form" onSubmit={save}>
                     <label>{t("workScheduleName")}<input required maxLength="150" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} autoFocus /></label>
                     <label>{t("workScheduleCode")}<input required maxLength="50" pattern="[A-Za-z0-9_-]+" value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value })} /></label>
-                    <label>{t("workScheduleType")}<select required value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value })}>{types.map((type) => <option key={type} value={type}>{t(`workScheduleType_${type}`)}</option>)}</select></label>
+                    <label>{t("workScheduleType")}<select required value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value, days: event.target.value === "ROTATING" ? form.days : form.days.filter((day) => day.week_number === 1) })}>{types.map((type) => <option key={type} value={type}>{t(`workScheduleType_${type}`)}</option>)}</select></label>
                     <label>{t("attendancePolicyName")}<select value={form.attendance_policy_id} onChange={(event) => setForm({ ...form, attendance_policy_id: event.target.value })}><option value="">{t("workScheduleNoPolicy")}</option>{policies.map((policy) => <option key={policy.id} value={policy.id}>{policy.name} ({policy.code})</option>)}</select></label>
                     <label>{t("timezone")}<input required maxLength="100" value={form.timezone} onChange={(event) => setForm({ ...form, timezone: event.target.value })} /></label>
                     <label>{t("workScheduleWeeklyMinutes")}<input type="number" min="0" max="10080" value={form.weekly_work_minutes} onChange={(event) => setForm({ ...form, weekly_work_minutes: event.target.value })} /></label>
+                    <fieldset className="work-schedule-days work-schedule-wide"><legend>{t("workScheduleDays")}</legend>
+                        {[...new Set(form.days.map((day) => day.week_number))].sort((a, b) => a - b).map((weekNumber) => <div className="work-schedule-week" key={weekNumber}>
+                            <div className="work-schedule-week-heading"><h3>{t("workScheduleWeek", { number: weekNumber })}</h3>{weekNumber > 1 && <button type="button" className="settings-row-action-danger" onClick={() => removeRotationWeek(weekNumber)}>{t("delete")}</button>}</div>
+                            {form.days.map((day, dayIndex) => day.week_number !== weekNumber ? null : <div className="work-schedule-day-editor" key={`${day.week_number}-${day.day_of_week}`}>
+                                <label className="settings-checkbox work-schedule-day-toggle"><input type="checkbox" checked={day.is_working_day} onChange={(event) => updateDay(dayIndex, { is_working_day: event.target.checked })} />{t(`workScheduleDay${day.day_of_week}`)}</label>
+                                {day.is_working_day && <div className="work-schedule-day-fields">
+                                    <label>{t("workScheduleStartTime")}<input type="time" required={form.type !== "FLEXIBLE"} value={day.start_time ?? ""} onChange={(event) => updateDay(dayIndex, { start_time: event.target.value })} /></label>
+                                    <label>{t("workScheduleEndTime")}<input type="time" required={form.type !== "FLEXIBLE"} value={day.end_time ?? ""} onChange={(event) => updateDay(dayIndex, { end_time: event.target.value })} /></label>
+                                    <label className="settings-checkbox work-schedule-next-day"><input type="checkbox" checked={day.ends_next_day} onChange={(event) => updateDay(dayIndex, { ends_next_day: event.target.checked })} />{t("workScheduleEndsNextDay")}</label>
+                                    <label>{t("workScheduleExpectedMinutes")}<input type="number" required min="1" max="65535" value={day.expected_work_minutes} onChange={(event) => updateDay(dayIndex, { expected_work_minutes: Number(event.target.value) })} /></label>
+                                    {form.type === "FLEXIBLE" && <>
+                                        <label>{t("workScheduleFlexibleStartFrom")}<input type="time" required value={day.flexible_start_from ?? ""} onChange={(event) => updateDay(dayIndex, { flexible_start_from: event.target.value })} /></label>
+                                        <label>{t("workScheduleFlexibleStartUntil")}<input type="time" required value={day.flexible_start_until ?? ""} onChange={(event) => updateDay(dayIndex, { flexible_start_until: event.target.value })} /></label>
+                                    </>}
+                                    <div className="work-schedule-break-list">
+                                        <div className="work-schedule-break-heading"><strong>{t("workScheduleBreaks")}</strong><button type="button" onClick={() => addBreak(dayIndex)}>{t("workScheduleAddBreak")}</button></div>
+                                        {day.breaks.map((item, breakIndex) => <div className="work-schedule-break-editor" key={`${day.week_number}-${day.day_of_week}-break-${breakIndex}`}>
+                                            <label>{t("workScheduleBreakName")}<input required maxLength="255" value={item.name} onChange={(event) => updateBreak(dayIndex, breakIndex, { name: event.target.value })} /></label>
+                                            <label>{t("workScheduleBreakDuration")}<input type="number" min="1" max="65535" value={item.duration_minutes} onChange={(event) => updateBreak(dayIndex, breakIndex, { duration_minutes: Number(event.target.value) })} /></label>
+                                            <label>{t("workScheduleBreakType")}<select value={item.type} onChange={(event) => updateBreak(dayIndex, breakIndex, { type: event.target.value })}><option value="FIXED">{t("workScheduleTypeFixedBreak")}</option><option value="FLEXIBLE">{t("workScheduleTypeFlexibleBreak")}</option></select></label>
+                                            {item.type === "FIXED" && <><label>{t("workScheduleStartTime")}<input type="time" required value={item.start_time ?? ""} onChange={(event) => updateBreak(dayIndex, breakIndex, { start_time: event.target.value })} /></label><label>{t("workScheduleEndTime")}<input type="time" required value={item.end_time ?? ""} onChange={(event) => updateBreak(dayIndex, breakIndex, { end_time: event.target.value })} /></label></>}
+                                            <label className="settings-checkbox"><input type="checkbox" checked={item.is_paid} onChange={(event) => updateBreak(dayIndex, breakIndex, { is_paid: event.target.checked })} />{t("workScheduleBreakPaid")}</label>
+                                            <label className="settings-checkbox"><input type="checkbox" checked={item.is_mandatory} onChange={(event) => updateBreak(dayIndex, breakIndex, { is_mandatory: event.target.checked })} />{t("workScheduleBreakMandatory")}</label>
+                                            <button type="button" className="settings-row-action-danger" onClick={() => removeBreak(dayIndex, breakIndex)}>{t("delete")}</button>
+                                        </div>)}
+                                    </div>
+                                </div>}
+                            </div>)}
+                        </div>)}
+                        {form.type === "ROTATING" && form.days.length + 7 <= 364 && <button type="button" className="settings-primary-button work-schedule-add-week" onClick={addRotationWeek}>{t("workScheduleAddRotationWeek")}</button>}
+                    </fieldset>
                     <label className="work-schedule-description">{t("description")}<textarea rows="2" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
                     <label className="settings-checkbox"><input type="checkbox" checked={form.is_default} disabled={!form.is_active} onChange={(event) => setForm({ ...form, is_default: event.target.checked })} />{t("workScheduleSetDefault")}</label>
                     <label className="settings-checkbox"><input type="checkbox" checked={form.is_active} onChange={(event) => setForm({ ...form, is_active: event.target.checked, is_default: event.target.checked ? form.is_default : false })} />{t("workScheduleActive")}</label>

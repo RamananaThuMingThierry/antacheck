@@ -184,6 +184,11 @@ class EmployeeController extends Controller
         DB::transaction(function () use ($organization, $employeeId): void {
             Organization::query()->lockForUpdate()->findOrFail($organization->id);
             $employee = $organization->employees()->lockForUpdate()->findOrFail($employeeId);
+            abort_if(
+                $employee->badgeAssignments()->whereNull('revoked_at')->exists(),
+                409,
+                'Revoke the active badge assignment before archiving this employee.',
+            );
             $replacementManagerId = $employee->manager_id;
 
             if ($replacementManagerId !== null && ! $organization->employees()

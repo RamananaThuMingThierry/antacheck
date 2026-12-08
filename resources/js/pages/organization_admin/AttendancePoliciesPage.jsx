@@ -163,7 +163,7 @@ export function AttendancePoliciesPage() {
 
     return (
         <div className="settings-page attendance-policies-page">
-            <div className="admin-page-heading"><div><p className="admin-eyebrow">{t("organizationAttendance")}</p><h1>{t("attendancePoliciesTitle")}</h1><p>{t("attendancePoliciesIntro")}</p></div></div>
+            <div className="admin-page-heading"><div><p className="admin-eyebrow">{t("attendancePolicies")}</p><h1>{t("attendancePoliciesTitle")}</h1><p>{t("attendancePoliciesIntro")}</p></div></div>
             {notice && <p className="settings-notice" role="status">{notice}</p>}
             {pageError ? <div className="settings-state settings-error" role="alert"><p>{pageError}</p><button type="button" onClick={loadData}>{t("retry")}</button></div> : loading ? <div className="settings-state" role="status">{t("attendancePoliciesLoading")}</div> : (
                 <section className="settings-card">

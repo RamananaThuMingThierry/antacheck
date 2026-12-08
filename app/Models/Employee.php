@@ -71,6 +71,16 @@ class Employee extends Model
         return $this->hasMany(self::class, 'manager_id');
     }
 
+    public function workScheduleAssignments(): HasMany
+    {
+        return $this->hasMany(EmployeeWorkSchedule::class);
+    }
+
+    public function badgeAssignments(): HasMany
+    {
+        return $this->hasMany(EmployeeBadge::class);
+    }
+
     public function getPhotoUrlAttribute(): ?string
     {
         return $this->photo ? Storage::disk('public')->url($this->photo) : null;

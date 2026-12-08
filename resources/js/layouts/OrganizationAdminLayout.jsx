@@ -7,19 +7,43 @@ import { PositionsPage } from "../pages/organization_admin/PositionsPage";
 import { EmployeesPage } from "../pages/organization_admin/EmployeesPage";
 import { AttendancePoliciesPage } from "../pages/organization_admin/AttendancePoliciesPage";
 import { WorkSchedulesPage } from "../pages/organization_admin/WorkSchedulesPage";
+import { ScheduleAssignmentsPage } from "../pages/organization_admin/ScheduleAssignmentsPage";
+import { AttendancePlanningPage } from "../pages/organization_admin/AttendancePlanningPage";
+import { HolidaysPage } from "../pages/organization_admin/HolidaysPage";
+import { BadgesPage } from "../pages/organization_admin/BadgesPage";
+import { AttendanceDevicesPage } from "../pages/organization_admin/AttendanceDevicesPage";
 
-const navigation = [
-    { id: "dashboard", icon: "dashboard" },
-    { id: "sites", icon: "sites" },
-    { id: "departments", icon: "departments" },
-    { id: "positions", icon: "positions" },
-    { id: "employees", icon: "employees" },
-    { id: "organizationAttendance", icon: "attendance" },
-    { id: "leaveRequests", icon: "leaveRequests" },
-    { id: "schedules", icon: "schedules" },
-    { id: "reports", icon: "reports" },
-    { id: "settings", icon: "settings" },
+const navigationGroups = [
+    {
+        label: "workspace",
+        items: [
+            { id: "dashboard", icon: "dashboard" },
+            { id: "sites", icon: "sites" },
+            { id: "departments", icon: "departments" },
+            { id: "positions", icon: "positions" },
+            { id: "employees", icon: "employees" },
+        ],
+    },
+    {
+        label: "timeAndAttendance",
+        items: [
+            { id: "attendancePolicies", icon: "attendance" },
+            { id: "schedules", icon: "schedules" },
+            { id: "assignments", icon: "leaveRequests" },
+            { id: "planning", icon: "dashboard" },
+            { id: "holidays", icon: "leaveRequests" },
+            { id: "badges", icon: "employees" },
+            { id: "attendanceDevices", icon: "sites" },
+        ],
+    },
+    {
+        items: [
+            { id: "reports", icon: "reports" },
+            { id: "settings", icon: "settings" },
+        ],
+    },
 ];
+const navigation = navigationGroups.flatMap((group) => group.items);
 
 function NavigationIcon({ name }) {
     const paths = {
@@ -96,13 +120,17 @@ export function OrganizationAdminLayout() {
                     <img src="/assets/logo/logo.png" width="38" height="38" alt="" />
                     <span>AntaCheck<span className="admin-brand-subtitle">{t("organizationAdminShort")}</span></span>
                 </a>
-                <p className="admin-nav-label">{t("workspace")}</p>
                 <nav className="admin-nav">
-                    {navigation.map((item) => (
-                        <button className={`admin-nav-item${activeSection === item.id ? " is-active" : ""}`} key={item.id} type="button" aria-current={activeSection === item.id ? "page" : undefined} onClick={() => { setActiveSection(item.id); setSidebarOpen(false); }}>
-                            <NavigationIcon name={item.icon} />
-                            <span>{t(item.id)}</span>
-                        </button>
+                    {navigationGroups.map((group, groupIndex) => (
+                        <div className="admin-nav-group" key={group.label ?? `group-${groupIndex}`}>
+                            {group.label && <p className="admin-nav-label">{t(group.label)}</p>}
+                            {group.items.map((item) => (
+                                <button className={`admin-nav-item${activeSection === item.id ? " is-active" : ""}`} key={item.id} type="button" aria-current={activeSection === item.id ? "page" : undefined} onClick={() => { setActiveSection(item.id); setSidebarOpen(false); }}>
+                                    <NavigationIcon name={item.icon} />
+                                    <span>{t(item.id)}</span>
+                                </button>
+                            ))}
+                        </div>
                     ))}
                 </nav>
                 <div className="admin-sidebar-footer">
@@ -129,7 +157,7 @@ export function OrganizationAdminLayout() {
                     </div>
                 </header>
                 <main className="admin-content admin-content-wide">
-                    {activeSection === "sites" ? <SitesPage /> : activeSection === "departments" ? <DepartmentsPage /> : activeSection === "positions" ? <PositionsPage /> : activeSection === "employees" ? <EmployeesPage /> : activeSection === "organizationAttendance" ? <AttendancePoliciesPage /> : activeSection === "schedules" ? <WorkSchedulesPage /> : activeSection === "dashboard" ? (
+                    {activeSection === "sites" ? <SitesPage /> : activeSection === "departments" ? <DepartmentsPage /> : activeSection === "positions" ? <PositionsPage /> : activeSection === "employees" ? <EmployeesPage /> : activeSection === "attendancePolicies" ? <AttendancePoliciesPage /> : activeSection === "schedules" ? <WorkSchedulesPage /> : activeSection === "assignments" ? <ScheduleAssignmentsPage /> : activeSection === "planning" ? <AttendancePlanningPage /> : activeSection === "holidays" ? <HolidaysPage /> : activeSection === "badges" ? <BadgesPage /> : activeSection === "attendanceDevices" ? <AttendanceDevicesPage /> : activeSection === "dashboard" ? (
                         <>
                             <div className="admin-page-heading"><div><p className="admin-eyebrow">{t("overview")}</p><h1>{t("dashboard")}</h1><p>{t("welcome")}, {user}. {t("organizationDashboardIntro")}</p></div></div>
                             <section className="admin-welcome-card" aria-label={t("organizationDashboard")}>

@@ -88,4 +88,29 @@ class Organization extends Model
     {
         return $this->hasMany(WorkSchedule::class);
     }
+
+    public function employeeWorkSchedules(): HasMany
+    {
+        return $this->hasMany(EmployeeWorkSchedule::class);
+    }
+
+    public function holidayCalendars(): HasMany
+    {
+        return $this->hasMany(HolidayCalendar::class);
+    }
+
+    public function badges(): HasMany
+    {
+        return $this->hasMany(Badge::class);
+    }
+
+    public function employeeBadges(): HasMany
+    {
+        return $this->hasMany(EmployeeBadge::class);
+    }
+
+    public function attendanceDevices(): HasMany
+    {
+        return $this->hasMany(AttendanceDevice::class);
+    }
 }

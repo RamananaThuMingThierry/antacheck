@@ -45,7 +45,9 @@ class WorkSchedule extends Model
 
     public function days(): HasMany
     {
-        return $this->hasMany(WorkScheduleDay::class);
+        return $this->hasMany(WorkScheduleDay::class)
+            ->orderBy('week_number')
+            ->orderBy('day_of_week');
     }
 
     public function employeeAssignments(): HasMany

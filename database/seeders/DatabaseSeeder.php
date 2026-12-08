@@ -54,5 +54,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call(AttendancePolicySeeder::class);
         $this->call(WorkScheduleSeeder::class);
+        $this->call(PlanningSeeder::class);
     }
 }

@@ -1,11 +1,15 @@
 <?php
 
 use App\Http\Controllers\Api\AuditLogController;
+use App\Http\Controllers\Web\AttendanceDeviceController;
 use App\Http\Controllers\Web\AttendancePolicyController;
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\BadgeController;
 use App\Http\Controllers\Web\CopyEmployeeFromAdelyaController;
 use App\Http\Controllers\Web\DepartmentController;
 use App\Http\Controllers\Web\EmployeeController;
+use App\Http\Controllers\Web\EmployeeWorkScheduleController;
+use App\Http\Controllers\Web\HolidayController;
 use App\Http\Controllers\Web\ModuleController;
 use App\Http\Controllers\Web\OrganizationController;
 use App\Http\Controllers\Web\PaymentMethodController;
@@ -103,6 +107,57 @@ Route::prefix('admin/work-schedules')
         Route::put('/{scheduleId}', 'update')->whereNumber('scheduleId')->name('update');
         Route::delete('/{scheduleId}', 'destroy')->whereNumber('scheduleId')->name('destroy');
     });
+
+Route::prefix('admin/schedule-assignments')
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->name('organization-admin.schedule-assignments.')
+    ->controller(EmployeeWorkScheduleController::class)
+    ->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{assignmentId}', 'update')->whereNumber('assignmentId')->name('update');
+    });
+
+Route::prefix('admin/holidays')
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->name('organization-admin.holidays.')
+    ->controller(HolidayController::class)
+    ->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/calendars', 'storeCalendar')->name('calendars.store');
+        Route::put('/calendars/{calendarId}', 'updateCalendar')->whereNumber('calendarId')->name('calendars.update');
+        Route::post('/calendars/{calendarId}/holidays', 'store')->whereNumber('calendarId')->name('store');
+        Route::put('/{holidayId}', 'update')->whereNumber('holidayId')->name('update');
+        Route::delete('/{holidayId}', 'destroy')->whereNumber('holidayId')->name('destroy');
+    });
+
+Route::prefix('admin/badges')
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->name('organization-admin.badges.')
+    ->controller(BadgeController::class)
+    ->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{badgeId}', 'update')->whereNumber('badgeId')->name('update');
+        Route::delete('/{badgeId}', 'destroy')->whereNumber('badgeId')->name('destroy');
+        Route::post('/{badgeId}/assign', 'assign')->whereNumber('badgeId')->name('assign');
+    });
+
+Route::prefix('admin/attendance-devices')
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->name('organization-admin.attendance-devices.')
+    ->controller(AttendanceDeviceController::class)
+    ->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{deviceId}', 'update')->whereNumber('deviceId')->name('update');
+        Route::delete('/{deviceId}', 'destroy')->whereNumber('deviceId')->name('destroy');
+    });
+
+Route::post('/admin/badge-assignments/{assignmentId}/revoke', [BadgeController::class, 'revoke'])
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->whereNumber('assignmentId')
+    ->name('organization-admin.badge-assignments.revoke');
 
 Route::get('/super-admin/audit-logs/data', [AuditLogController::class, 'index'])
     ->middleware(['auth:web', 'can:access-super-admin'])

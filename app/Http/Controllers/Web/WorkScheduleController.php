@@ -17,7 +17,7 @@ class WorkScheduleController extends Controller
     {
         $organization = $this->organization();
         $schedules = $organization->workSchedules()
-            ->with('attendancePolicy:id,name,code')
+            ->with(['attendancePolicy:id,name,code', 'days.breaks'])
             ->orderByDesc('is_default')
             ->orderByDesc('is_active')
             ->orderBy('name')
@@ -37,8 +37,10 @@ class WorkScheduleController extends Controller
     {
         $organization = $this->organization();
         $attributes = $request->validated();
+        $days = $attributes['days'];
+        unset($attributes['days']);
 
-        $schedule = DB::transaction(function () use ($organization, $attributes): WorkSchedule {
+        $schedule = DB::transaction(function () use ($organization, $attributes, $days): WorkSchedule {
             Organization::query()->lockForUpdate()->findOrFail($organization->id);
 
             $hasActiveDefault = $organization->workSchedules()
@@ -52,14 +54,18 @@ class WorkScheduleController extends Controller
                 $organization->workSchedules()->update(['is_default' => false]);
             }
 
-            return $organization->workSchedules()->create([
+            $schedule = $organization->workSchedules()->create([
                 ...$attributes,
                 'is_default' => $becomesDefault,
             ]);
+
+            $this->syncDays($schedule, $days);
+
+            return $schedule;
         });
 
         return response()->json([
-            'data' => WorkScheduleResource::make($schedule->load('attendancePolicy:id,name,code'))->resolve($request),
+            'data' => WorkScheduleResource::make($schedule->load(['attendancePolicy:id,name,code', 'days.breaks']))->resolve($request),
         ], 201);
     }
 
@@ -67,8 +73,10 @@ class WorkScheduleController extends Controller
     {
         $organization = $this->organization();
         $attributes = $request->validated();
+        $days = $attributes['days'];
+        unset($attributes['days']);
 
-        $schedule = DB::transaction(function () use ($organization, $attributes, $scheduleId): WorkSchedule {
+        $schedule = DB::transaction(function () use ($organization, $attributes, $scheduleId, $days): WorkSchedule {
             Organization::query()->lockForUpdate()->findOrFail($organization->id);
             $schedule = $organization->workSchedules()->lockForUpdate()->findOrFail($scheduleId);
             $others = $organization->workSchedules()->whereKeyNot($schedule->id)->lockForUpdate()->get();
@@ -95,12 +103,13 @@ class WorkScheduleController extends Controller
                 ...$attributes,
                 'is_default' => $becomesDefault,
             ]);
+            $this->syncDays($schedule, $days);
 
             if ($replacement !== null) {
                 $replacement->update(['is_default' => true]);
             }
 
-            return $schedule->refresh()->load('attendancePolicy:id,name,code');
+            return $schedule->refresh()->load(['attendancePolicy:id,name,code', 'days.breaks']);
         });
 
         return response()->json([
@@ -156,6 +165,22 @@ class WorkScheduleController extends Controller
             ->exists();
 
         abort_if($isAssigned, 409, 'Cet horaire est attribué à un employé. Modifiez d’abord son affectation.');
+    }
+
+    private function syncDays(WorkSchedule $schedule, array $days): void
+    {
+        $schedule->days()->delete();
+
+        foreach ($days as $dayAttributes) {
+            $breaks = $dayAttributes['breaks'] ?? [];
+            unset($dayAttributes['breaks']);
+
+            $day = $schedule->days()->create($dayAttributes);
+
+            if ($breaks !== []) {
+                $day->breaks()->createMany($breaks);
+            }
+        }
     }
 
     private function organization(): Organization
