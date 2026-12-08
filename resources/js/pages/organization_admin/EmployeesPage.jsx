@@ -35,6 +35,7 @@ export function EmployeesPage() {
     const [pageError, setPageError] = useState("");
     const [editor, setEditor] = useState(null);
     const [detailTarget, setDetailTarget] = useState(null);
+    const [photoModalEmployee, setPhotoModalEmployee] = useState(null);
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [copyDialogOpen, setCopyDialogOpen] = useState(false);
     const [lookupCardNumber, setLookupCardNumber] = useState("");
@@ -222,10 +223,10 @@ export function EmployeesPage() {
         }
     }
 
-    const modalOpen = Boolean(deleteTarget || copyDialogOpen);
+    const modalOpen = Boolean(deleteTarget || copyDialogOpen || photoModalEmployee);
     useEffect(() => {
         if (!modalOpen) return undefined;
-        const closeOnEscape = (event) => { if (event.key === "Escape" && !saving && !lookupLoading) { setEditor(null); setDeleteTarget(null); setCopyDialogOpen(false); } };
+        const closeOnEscape = (event) => { if (event.key === "Escape" && !saving && !lookupLoading) { setEditor(null); setDeleteTarget(null); setCopyDialogOpen(false); setPhotoModalEmployee(null); } };
         window.addEventListener("keydown", closeOnEscape);
         return () => window.removeEventListener("keydown", closeOnEscape);
     }, [modalOpen, saving, lookupLoading]);
@@ -254,6 +255,7 @@ export function EmployeesPage() {
             {copyDialogOpen && <div className="admin-modal-backdrop" onMouseDown={(event) => { if (!lookupLoading && event.target === event.currentTarget) setCopyDialogOpen(false); }}><section className="admin-confirm-modal adelya-copy-modal" role="dialog" aria-modal="true" aria-labelledby="adelya-copy-title"><div className="settings-modal-heading"><h2 id="adelya-copy-title">{t("copyFromAdelyaTitle")}</h2><button type="button" className="audit-filter-close" aria-label={t("closeModal")} disabled={lookupLoading} onClick={() => setCopyDialogOpen(false)}>×</button></div><p>{t("adelyaCopyIntro")}</p><form onSubmit={copyFromAdelya}><label>{t("employeeCardnumber")}<input autoFocus required maxLength="50" pattern="[A-Za-z0-9_-]+" value={lookupCardNumber} onChange={(event) => { lookupRequestRef.current?.abort(); lookupRequestRef.current = null; setLookupLoading(false); setLookupError(""); setLookupCardNumber(event.target.value); }} /></label>{lookupError && <p className="settings-form-error" role="alert">{lookupError}</p>}<div className="admin-modal-actions"><button className="admin-modal-cancel" type="button" disabled={lookupLoading} onClick={() => setCopyDialogOpen(false)}>{t("cancel")}</button><button className="admin-modal-confirm" type="submit" disabled={!lookupCardNumber.trim() || lookupLoading}>{lookupLoading && <span className="admin-spinner" aria-hidden="true" />}{t(lookupLoading ? "searchingAdelya" : "copyFromAdelya")}</button></div></form></section></div>}
             {detailTarget && <section className="settings-card employee-details-page" aria-labelledby="employee-details-title">
                 <div className="admin-page-heading employee-editor-page-heading"><div><p className="admin-eyebrow">{t("employeesTitle")}</p><h1 id="employee-details-title">{detailTarget.first_name} {detailTarget.last_name}</h1><p><code>{detailTarget.cardnumber}</code> <span className={`settings-status ${detailTarget.status === "active" ? "status-active" : "status-inactive"}`}>{t(`employeeStatus_${detailTarget.status}`)}</span></p></div><div className="employee-details-actions"><button className="admin-modal-cancel" type="button" onClick={() => setDetailTarget(null)}>{t("employeesTitle")}</button><button className="settings-primary-button" type="button" onClick={() => { const employee = detailTarget; setDetailTarget(null); openEditor(employee); }}>{t("edit")}</button></div></div>
+                {detailTarget.photo_url && <button className="employee-details-photo-button" type="button" aria-label={t("viewEmployeePhoto")} onClick={() => setPhotoModalEmployee(detailTarget)}><img src={detailTarget.photo_url} alt={`${detailTarget.first_name} ${detailTarget.last_name}`} /><span>{t("viewEmployeePhoto")}</span></button>}
                 <div className="employee-details-sections">
                     {[
                         [t("employeeProfessionalInfo"), [[t("employeeCardnumber"), detailTarget.cardnumber], [t("employeeStatusLabel"), t(`employeeStatus_${detailTarget.status}`)], [t("siteName"), detailTarget.site?.name], [t("departmentName"), detailTarget.department?.name], [t("positionName"), detailTarget.position?.name], [t("employeeManager"), detailTarget.manager ? `${detailTarget.manager.first_name} ${detailTarget.manager.last_name} (${detailTarget.manager.cardnumber})` : t("noEmployeeManager")], [t("employeeHiredAt"), dateInput(detailTarget.hired_at)], [t("employeeTerminatedAt"), dateInput(detailTarget.terminated_at)], [t("employeeTerminationReason"), detailTarget.termination_reason]]],
@@ -262,6 +264,7 @@ export function EmployeesPage() {
                     ].map(([heading, fields]) => <section className="employee-details-card" key={heading}><h2>{heading}</h2><dl>{fields.map(([label, value]) => <div className="employee-details-field" key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}</dl></section>)}
                 </div>
             </section>}
+            {photoModalEmployee?.photo_url && <div className="admin-modal-backdrop employee-photo-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setPhotoModalEmployee(null); }}><section className="admin-confirm-modal employee-photo-modal" role="dialog" aria-modal="true" aria-labelledby="employee-photo-modal-title"><div className="settings-modal-heading"><h2 id="employee-photo-modal-title">{photoModalEmployee.first_name} {photoModalEmployee.last_name}</h2><button type="button" className="audit-filter-close" aria-label={t("closeModal")} onClick={() => setPhotoModalEmployee(null)}>×</button></div><img src={photoModalEmployee.photo_url} alt={`${photoModalEmployee.first_name} ${photoModalEmployee.last_name}`} /></section></div>}
             {editor && <section className="settings-card employee-editor-page" aria-labelledby="employee-editor-title">
                 <div className="admin-page-heading employee-editor-page-heading"><div><p className="admin-eyebrow">{t("employeesTitle")}</p><h1 id="employee-editor-title">{t(editor.employee ? "editEmployee" : "createEmployee")}</h1></div><button className="admin-modal-cancel" type="button" disabled={saving} onClick={() => setEditor(null)}>{t("employeesTitle")}</button></div>
                 <form className="settings-editor-form employee-form-grid" onSubmit={save}>

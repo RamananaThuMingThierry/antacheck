@@ -322,9 +322,16 @@
 .position-editor-modal::-webkit-scrollbar-thumb:hover { background: #9eada2; }
 .position-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .position-form-wide { grid-column: 1 / -1; }
-.employees-page.is-editing > :not(.employee-editor-page):not(.employee-details-page) { display: none; }
+.employees-page.is-editing > :not(.employee-editor-page):not(.employee-details-page):not(.employee-photo-modal-backdrop) { display: none; }
 .employee-editor-page { padding: 1.4rem; }
 .employee-details-page { padding: 1.4rem; }
+.employee-details-photo-button { display: inline-flex; align-items: center; gap: .65rem; margin: 0 0 1rem; padding: 0; border: 0; background: transparent; color: #176843; font: inherit; cursor: zoom-in; }
+.employee-details-photo-button img { width: 6rem; height: 6rem; border: 1px solid #e2e8e4; border-radius: .75rem; object-fit: cover; }
+.employee-details-photo-button span { font-size: .78rem; font-weight: 600; }
+.employee-photo-modal { width: min(100%, 60rem); max-height: min(94vh, 60rem); padding: 1rem; overflow: auto; }
+.employee-photo-modal .settings-modal-heading { margin-bottom: .8rem; }
+.employee-photo-modal .settings-modal-heading h2 { margin: 0; }
+.employee-photo-modal > img { display: block; max-width: 100%; max-height: calc(94vh - 6rem); margin: 0 auto; object-fit: contain; }
 .employee-details-actions { display: flex; align-items: center; gap: .55rem; }
 .employee-details-page .admin-page-heading p { display: flex; align-items: center; gap: .55rem; margin: .5rem 0 0; color: #718077; font-size: .82rem; }
 .employee-details-page .admin-page-heading code { padding: .25rem .4rem; border-radius: .35rem; color: #456052; background: #f2f6f3; font-size: .75rem; }
