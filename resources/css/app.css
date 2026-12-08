@@ -320,6 +320,18 @@
 .position-editor-modal::-webkit-scrollbar-track { background: transparent; }
 .position-editor-modal::-webkit-scrollbar-thumb { border-radius: 999px; background: #cbd5ce; }
 .position-editor-modal::-webkit-scrollbar-thumb:hover { background: #9eada2; }
+.attendance-policy-editor-modal { width: min(100%, 50rem); max-height: min(92vh, 50rem); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #cbd5ce transparent; }
+.attendance-policy-editor-modal::-webkit-scrollbar { width: 4px; }
+.attendance-policy-editor-modal::-webkit-scrollbar-thumb { border-radius: 999px; background: #cbd5ce; }
+.attendance-policy-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.attendance-policy-form .attendance-policy-description, .attendance-policy-form .attendance-policy-wide { grid-column: 1 / -1; }
+.attendance-policy-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; grid-column: 1 / -1; min-width: 0; margin: 0; padding: .85rem; border: 1px solid #e5ebe7; border-radius: .65rem; }
+.attendance-policy-options legend { padding: 0 .25rem; color: #526057; font-size: .77rem; font-weight: 650; }
+.work-schedule-editor-modal { width: min(100%, 48rem); max-height: min(92vh, 48rem); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #cbd5ce transparent; }
+.work-schedule-editor-modal::-webkit-scrollbar { width: 4px; }
+.work-schedule-editor-modal::-webkit-scrollbar-thumb { border-radius: 999px; background: #cbd5ce; }
+.work-schedule-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.work-schedule-form .work-schedule-description, .work-schedule-form .work-schedule-wide { grid-column: 1 / -1; }
 .position-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .position-form-wide { grid-column: 1 / -1; }
 .employees-page.is-editing > :not(.employee-editor-page):not(.employee-details-page):not(.employee-photo-modal-backdrop) { display: none; }
@@ -503,6 +515,10 @@
     .department-form-wide { grid-column: auto; }
     .position-form-grid { grid-template-columns: minmax(0, 1fr); }
     .position-form-wide { grid-column: auto; }
+    .attendance-policy-form, .attendance-policy-options { grid-template-columns: minmax(0, 1fr); }
+    .attendance-policy-form .attendance-policy-description, .attendance-policy-form .attendance-policy-wide, .attendance-policy-options { grid-column: auto; }
+    .work-schedule-form { grid-template-columns: minmax(0, 1fr); }
+    .work-schedule-form .work-schedule-description, .work-schedule-form .work-schedule-wide { grid-column: auto; }
     .employee-form-grid { grid-template-columns: minmax(0, 1fr); }
     .employee-editor-page { padding: 1rem; }
     .employee-details-page { padding: 1rem; }

@@ -5,6 +5,8 @@ import { SitesPage } from "../pages/organization_admin/SitesPage";
 import { DepartmentsPage } from "../pages/organization_admin/DepartmentsPage";
 import { PositionsPage } from "../pages/organization_admin/PositionsPage";
 import { EmployeesPage } from "../pages/organization_admin/EmployeesPage";
+import { AttendancePoliciesPage } from "../pages/organization_admin/AttendancePoliciesPage";
+import { WorkSchedulesPage } from "../pages/organization_admin/WorkSchedulesPage";
 
 const navigation = [
     { id: "dashboard", icon: "dashboard" },
@@ -127,7 +129,7 @@ export function OrganizationAdminLayout() {
                     </div>
                 </header>
                 <main className="admin-content admin-content-wide">
-                    {activeSection === "sites" ? <SitesPage /> : activeSection === "departments" ? <DepartmentsPage /> : activeSection === "positions" ? <PositionsPage /> : activeSection === "employees" ? <EmployeesPage /> : activeSection === "dashboard" ? (
+                    {activeSection === "sites" ? <SitesPage /> : activeSection === "departments" ? <DepartmentsPage /> : activeSection === "positions" ? <PositionsPage /> : activeSection === "employees" ? <EmployeesPage /> : activeSection === "organizationAttendance" ? <AttendancePoliciesPage /> : activeSection === "schedules" ? <WorkSchedulesPage /> : activeSection === "dashboard" ? (
                         <>
                             <div className="admin-page-heading"><div><p className="admin-eyebrow">{t("overview")}</p><h1>{t("dashboard")}</h1><p>{t("welcome")}, {user}. {t("organizationDashboardIntro")}</p></div></div>
                             <section className="admin-welcome-card" aria-label={t("organizationDashboard")}>

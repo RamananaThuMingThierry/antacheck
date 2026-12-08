@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuditLogController;
+use App\Http\Controllers\Web\AttendancePolicyController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CopyEmployeeFromAdelyaController;
 use App\Http\Controllers\Web\DepartmentController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Web\ServiceController;
 use App\Http\Controllers\Web\SiteController;
 use App\Http\Controllers\Web\SubscriptionController;
 use App\Http\Controllers\Web\SuperAdminSettingsController;
+use App\Http\Controllers\Web\WorkScheduleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -78,6 +80,28 @@ Route::prefix('admin/employees')
         Route::post('/', 'store')->name('store');
         Route::put('/{employeeId}', 'update')->whereNumber('employeeId')->name('update');
         Route::delete('/{employeeId}', 'destroy')->whereNumber('employeeId')->name('destroy');
+    });
+
+Route::prefix('admin/attendance-policies')
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->name('organization-admin.attendance-policies.')
+    ->controller(AttendancePolicyController::class)
+    ->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{policyId}', 'update')->whereNumber('policyId')->name('update');
+        Route::delete('/{policyId}', 'destroy')->whereNumber('policyId')->name('destroy');
+    });
+
+Route::prefix('admin/work-schedules')
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->name('organization-admin.work-schedules.')
+    ->controller(WorkScheduleController::class)
+    ->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{scheduleId}', 'update')->whereNumber('scheduleId')->name('update');
+        Route::delete('/{scheduleId}', 'destroy')->whereNumber('scheduleId')->name('destroy');
     });
 
 Route::get('/super-admin/audit-logs/data', [AuditLogController::class, 'index'])

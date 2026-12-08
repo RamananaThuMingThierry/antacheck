@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\OrganizationStatus;
 use App\Enums\OrganizationType;
 use App\Enums\RoleCode;
 use App\Enums\UserStatus;
@@ -9,6 +10,7 @@ use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -30,16 +32,8 @@ class OrganizationAdminSeeder extends Seeder
             }
         }
 
-        $organization = Organization::query()
-            ->where('code', $organizationCode)
-            ->where('type', OrganizationType::CUSTOMER->value)
-            ->first();
-
-        if ($organization === null) {
-            throw new \RuntimeException('The organization admin seeder requires an existing customer organization matching ORGANIZATION_ADMIN_ORGANIZATION_CODE.');
-        }
-
-        DB::transaction(function () use ($organization, $email, $password): void {
+        DB::transaction(function () use ($organizationCode, $email, $password): void {
+            $organization = $this->organizationForSeeding($organizationCode);
             $admin = User::withTrashed()->firstWhere('email', $email);
 
             if ($admin === null) {
@@ -95,4 +89,43 @@ class OrganizationAdminSeeder extends Seeder
         });
     }
 
+    private function organizationForSeeding(string $organizationCode): Organization
+    {
+        $existingOrganization = Organization::withTrashed()
+            ->where('code', $organizationCode)
+            ->first();
+
+        if ($existingOrganization !== null) {
+            if ($existingOrganization->trashed()) {
+                throw new \RuntimeException('The configured organization code belongs to an archived organization. Restore it before seeding the administrator.');
+            }
+
+            if ($existingOrganization->type !== OrganizationType::CUSTOMER->value) {
+                throw new \RuntimeException('The configured organization code is already used by a non-customer organization.');
+            }
+
+            return $existingOrganization;
+        }
+
+        $organizationName = config('organization_admin.organization_name');
+        $organizationName = is_string($organizationName) && trim($organizationName) !== ''
+            ? trim($organizationName)
+            : Str::headline($organizationCode);
+        $organizationName = mb_substr($organizationName, 0, 150);
+        $slugBase = Str::slug($organizationName) ?: (Str::slug($organizationCode) ?: 'organization');
+        $slug = $slugBase;
+        $suffix = 1;
+
+        while (Organization::withTrashed()->where('slug', $slug)->exists()) {
+            $slug = $slugBase.'-'.$suffix++;
+        }
+
+        return Organization::query()->create([
+            'code' => $organizationCode,
+            'name' => $organizationName,
+            'slug' => $slug,
+            'type' => OrganizationType::CUSTOMER->value,
+            'status' => OrganizationStatus::ACTIVE->value,
+        ]);
+    }
 }
