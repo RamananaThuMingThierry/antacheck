@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Web\AttendanceDeviceController;
+use App\Http\Controllers\Web\AttendanceDeviceServiceController;
 use App\Http\Controllers\Web\AttendancePolicyController;
+use App\Http\Controllers\Web\AttendanceSessionController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BadgeController;
 use App\Http\Controllers\Web\CopyEmployeeFromAdelyaController;
@@ -153,6 +155,20 @@ Route::prefix('admin/attendance-devices')
         Route::put('/{deviceId}', 'update')->whereNumber('deviceId')->name('update');
         Route::delete('/{deviceId}', 'destroy')->whereNumber('deviceId')->name('destroy');
     });
+
+Route::get('/admin/attendance-devices/{deviceId}/services', [AttendanceDeviceServiceController::class, 'index'])
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->whereNumber('deviceId')
+    ->name('organization-admin.attendance-devices.services.index');
+
+Route::put('/admin/attendance-devices/{deviceId}/services', [AttendanceDeviceServiceController::class, 'update'])
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->whereNumber('deviceId')
+    ->name('organization-admin.attendance-devices.services.update');
+
+Route::get('/admin/attendance-sessions', [AttendanceSessionController::class, 'index'])
+    ->middleware(['auth:web', 'can:access-organization-admin'])
+    ->name('organization-admin.attendance-sessions.index');
 
 Route::post('/admin/badge-assignments/{assignmentId}/revoke', [BadgeController::class, 'revoke'])
     ->middleware(['auth:web', 'can:access-organization-admin'])

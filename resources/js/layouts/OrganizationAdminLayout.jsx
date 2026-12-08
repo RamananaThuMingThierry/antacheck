@@ -12,6 +12,7 @@ import { AttendancePlanningPage } from "../pages/organization_admin/AttendancePl
 import { HolidaysPage } from "../pages/organization_admin/HolidaysPage";
 import { BadgesPage } from "../pages/organization_admin/BadgesPage";
 import { AttendanceDevicesPage } from "../pages/organization_admin/AttendanceDevicesPage";
+import { AttendanceSessionsPage } from "../pages/organization_admin/AttendanceSessionsPage";
 
 const navigationGroups = [
     {
@@ -31,6 +32,7 @@ const navigationGroups = [
             { id: "schedules", icon: "schedules" },
             { id: "assignments", icon: "leaveRequests" },
             { id: "planning", icon: "dashboard" },
+            { id: "attendanceSessions", icon: "attendance" },
             { id: "holidays", icon: "leaveRequests" },
             { id: "badges", icon: "employees" },
             { id: "attendanceDevices", icon: "sites" },
@@ -157,7 +159,7 @@ export function OrganizationAdminLayout() {
                     </div>
                 </header>
                 <main className="admin-content admin-content-wide">
-                    {activeSection === "sites" ? <SitesPage /> : activeSection === "departments" ? <DepartmentsPage /> : activeSection === "positions" ? <PositionsPage /> : activeSection === "employees" ? <EmployeesPage /> : activeSection === "attendancePolicies" ? <AttendancePoliciesPage /> : activeSection === "schedules" ? <WorkSchedulesPage /> : activeSection === "assignments" ? <ScheduleAssignmentsPage /> : activeSection === "planning" ? <AttendancePlanningPage /> : activeSection === "holidays" ? <HolidaysPage /> : activeSection === "badges" ? <BadgesPage /> : activeSection === "attendanceDevices" ? <AttendanceDevicesPage /> : activeSection === "dashboard" ? (
+                    {activeSection === "sites" ? <SitesPage /> : activeSection === "departments" ? <DepartmentsPage /> : activeSection === "positions" ? <PositionsPage /> : activeSection === "employees" ? <EmployeesPage /> : activeSection === "attendancePolicies" ? <AttendancePoliciesPage /> : activeSection === "schedules" ? <WorkSchedulesPage /> : activeSection === "assignments" ? <ScheduleAssignmentsPage /> : activeSection === "planning" ? <AttendancePlanningPage /> : activeSection === "attendanceSessions" ? <AttendanceSessionsPage /> : activeSection === "holidays" ? <HolidaysPage /> : activeSection === "badges" ? <BadgesPage /> : activeSection === "attendanceDevices" ? <AttendanceDevicesPage /> : activeSection === "dashboard" ? (
                         <>
                             <div className="admin-page-heading"><div><p className="admin-eyebrow">{t("overview")}</p><h1>{t("dashboard")}</h1><p>{t("welcome")}, {user}. {t("organizationDashboardIntro")}</p></div></div>
                             <section className="admin-welcome-card" aria-label={t("organizationDashboard")}>

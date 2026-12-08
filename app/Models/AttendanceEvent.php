@@ -22,4 +22,9 @@ class AttendanceEvent extends Model
     {
         return $this->belongsTo(AttendanceDevice::class);
     }
+
+    public function attendanceSession(): BelongsTo
+    {
+        return $this->belongsTo(AttendanceSession::class);
+    }
 }

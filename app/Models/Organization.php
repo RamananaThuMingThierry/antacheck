@@ -113,4 +113,14 @@ class Organization extends Model
     {
         return $this->hasMany(AttendanceDevice::class);
     }
+
+    public function organizationServices(): HasMany
+    {
+        return $this->hasMany(OrganizationService::class);
+    }
+
+    public function attendanceSessions(): HasMany
+    {
+        return $this->hasMany(AttendanceSession::class);
+    }
 }

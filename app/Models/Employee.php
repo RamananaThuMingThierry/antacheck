@@ -81,6 +81,11 @@ class Employee extends Model
         return $this->hasMany(EmployeeBadge::class);
     }
 
+    public function attendanceSessions(): HasMany
+    {
+        return $this->hasMany(AttendanceSession::class);
+    }
+
     public function getPhotoUrlAttribute(): ?string
     {
         return $this->photo ? Storage::disk('public')->url($this->photo) : null;

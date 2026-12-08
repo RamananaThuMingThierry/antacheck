@@ -18,4 +18,9 @@ class DeviceService extends Model
     {
         return $this->belongsTo(AttendanceDevice::class);
     }
+
+    public function organizationService(): BelongsTo
+    {
+        return $this->belongsTo(OrganizationService::class);
+    }
 }

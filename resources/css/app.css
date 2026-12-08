@@ -404,6 +404,36 @@
 .attendance-device-capabilities { display: flex; flex-wrap: wrap; gap: .65rem 1.25rem; padding: .8rem; border: 1px solid #e5ebe7; border-radius: .65rem; }
 .attendance-device-capabilities .settings-checkbox { display: flex; align-items: center; gap: .5rem; color: #526057; font-size: .77rem; font-weight: 600; }
 .attendance-device-capabilities input { width: 1rem; height: 1rem; accent-color: #176843; }
+.admin-confirm-modal.device-services-editor-modal { width: min(100%, 68rem); max-height: min(92vh, 54rem); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #cbd5ce transparent; }
+.device-services-editor-modal::-webkit-scrollbar { width: 4px; }
+.device-services-editor-modal::-webkit-scrollbar-thumb { border-radius: 999px; background: #cbd5ce; }
+.device-services-form { display: grid; gap: .85rem; margin-top: 1rem; }
+.device-service-list { display: grid; gap: .75rem; max-height: 58vh; overflow-y: auto; padding-right: .25rem; }
+.device-service-card { display: grid; gap: .65rem; padding: .9rem; border: 1px solid #e5ebe7; border-radius: .7rem; background: #fbfcfb; }
+.device-service-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem; }
+.device-service-heading .settings-checkbox { display: flex; align-items: center; gap: .55rem; color: #526057; font-size: .78rem; }
+.device-service-heading .settings-checkbox span { display: grid; gap: .2rem; }
+.device-service-heading strong { color: #33443a; }
+.device-service-heading small { color: #748078; }
+.device-service-card > p { margin: 0; color: #718077; font-size: .78rem; }
+.device-service-settings { display: grid; gap: .35rem; color: #526057; font-size: .75rem; font-weight: 650; }
+.device-service-settings textarea { width: 100%; padding: .65rem; border: 1px solid #dfe6e1; border-radius: .5rem; color: #26342c; background: #fff; font: .78rem/1.45 monospace; }
+.attendance-session-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: .8rem; padding: 1rem 1.25rem; border-bottom: 1px solid #edf1ee; }
+.attendance-session-filters > label { display: grid; gap: .35rem; color: #526057; font-size: .75rem; font-weight: 650; }
+.attendance-session-filters input, .attendance-session-filters select { width: 100%; min-height: 2.5rem; padding: .5rem .65rem; border: 1px solid #dfe6e1; border-radius: .5rem; color: #26342c; background: #fff; font: inherit; font-size: .8rem; }
+.attendance-session-filter-actions { display: flex; align-items: center; gap: .55rem; }
+.attendance-session-filter-actions button { min-height: 2.5rem; }
+.attendance-session-pagination { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: 1rem 1.25rem; color: #718077; font-size: .8rem; }
+.attendance-session-pagination > div { display: flex; gap: .5rem; }
+.admin-confirm-modal.attendance-session-detail-modal { width: min(100%, 68rem); max-height: min(92vh, 54rem); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #cbd5ce transparent; }
+.attendance-session-detail-modal::-webkit-scrollbar { width: 4px; }
+.attendance-session-detail-modal::-webkit-scrollbar-thumb { border-radius: 999px; background: #cbd5ce; }
+.attendance-session-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+.attendance-session-detail-grid > div { display: grid; gap: .25rem; padding: .7rem; border: 1px solid #edf1ee; border-radius: .55rem; }
+.attendance-session-detail-grid small { color: #718077; font-size: .72rem; }
+.attendance-session-detail-grid strong { color: #33443a; font-size: .85rem; }
+.attendance-session-events-title { margin: 1.2rem 0 .65rem; color: #33443a; font-size: .95rem; }
+.attendance-session-no-events { color: #718077; font-size: .82rem; }
 .position-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .position-form-wide { grid-column: 1 / -1; }
 .employees-page.is-editing > :not(.employee-editor-page):not(.employee-details-page):not(.employee-photo-modal-backdrop) { display: none; }
@@ -606,6 +636,8 @@
     .holiday-editor-form .holiday-editor-wide { grid-column: auto; }
     .attendance-device-form { grid-template-columns: minmax(0, 1fr); }
     .attendance-device-form .attendance-device-wide { grid-column: auto; }
+    .attendance-session-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: .9rem; }
+    .attendance-session-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .badge-editor-form { grid-template-columns: minmax(0, 1fr); }
     .badge-editor-form .badge-editor-wide { grid-column: auto; }
     .employee-form-grid { grid-template-columns: minmax(0, 1fr); }
